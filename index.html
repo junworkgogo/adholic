@@ -113,9 +113,10 @@ button{font:inherit;color:inherit}
 .modal h3{font-size:16px;font-weight:600;margin-bottom:14px}
 .f3{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px}
 label{display:grid;gap:4px;font-size:12px;color:var(--sub)}
-input,textarea{font:inherit;font-size:14px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 10px;width:100%;min-width:0}
+input,textarea,select{font:inherit;font-size:14px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 10px;width:100%;min-width:0}
 textarea{resize:vertical;min-height:36px;line-height:1.5;overflow:hidden}
-input:focus,textarea:focus{outline:none;border-color:var(--fg)}
+select{height:38px;padding:0 8px;cursor:pointer}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--fg)}
 .lab{font-size:12px;color:var(--sub);margin-bottom:6px}
 .row{display:grid;grid-template-columns:112px 1fr 28px;gap:8px;margin-bottom:8px;align-items:start}
 .x{width:28px;height:36px;padding:0;border:0;background:none;color:var(--sub);cursor:pointer;font-size:18px}
@@ -124,32 +125,89 @@ input:focus,textarea:focus{outline:none;border-color:var(--fg)}
 .act .sp{flex:1}
 .err{color:var(--bad);font-size:12px;margin-top:8px;min-height:1em}
 footer{padding-block:56px 40px;font-size:12px;color:var(--sub)}
+/* 島名編輯鈕：接在島按鈕最後 */
+.gnav .gedit{width:29px;height:29px;padding:0;display:inline-grid;place-items:center;color:var(--sub);border-style:dashed}
+.gnav .gedit:hover{color:var(--fg)}
+.gedit svg{width:14px;height:14px}
+/* 卡片右上三顆鈕：ALL複製（藍）、下載照片（綠）、編輯 */
+.cb{flex:none;display:flex;gap:6px;align-items:center}
+.btn.c1{background:#eaf1fb;border-color:#cfddf2;color:#1f4e8c;min-width:68px}
+.btn.c1:hover{background:#dbe7f8}
+.btn.c2{background:#e9f5ee;border-color:#cbe6d5;color:#1e6b3f}
+.btn.c2:hover:not(:disabled){background:#d9eee2}
+.btn.c1.ok{background:#1f4e8c;border-color:#1f4e8c;color:#fff}
+/* 卡片：楓之谷角色 */
+.mp{border-top:1px solid var(--line);padding-top:10px;margin-top:2px}
+.mph{font-size:12px;font-weight:600;letter-spacing:.06em;margin-bottom:6px}
+.kv tr.gap>*{padding-top:18px}
+/* 編輯視窗：楓之谷角色、島名、刪除 icon */
+#mjw{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+#mjw .lab{color:var(--fg);font-weight:600}
+#mjw .lab+.lab,#mjs+.btn{margin-top:0}
+#mjw .phs+.lab{font-weight:400;color:var(--sub)}
+.grow{display:grid;grid-template-columns:1fr 72px 28px;gap:8px;margin-bottom:8px;align-items:center}
+.gcnt{font-size:12px;color:var(--sub);white-space:nowrap}
+.x:disabled{opacity:.3;cursor:not-allowed}
+.x:disabled:hover{color:var(--sub)}
+.btn.ic{display:inline-flex;align-items:center;gap:6px;padding:0 9px}
+.btn.ic svg{width:16px;height:16px;flex:none}
+.btn.ic.arm{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.ic.arm:hover{background:#a93a2f}
+/* 進站：打勾勾 */
+#gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:24px;transition:opacity .4s}
+#gate.out{opacity:0;pointer-events:none}
+.gbox{width:min(100%,440px);text-align:center;margin-top:-6vh}
+#gate h2{font-size:21px;font-weight:600;letter-spacing:.14em;color:var(--fg)}
+.gs{margin-top:8px;font-size:13px;color:var(--sub);min-height:1.7em}
+.gtr{position:relative;height:112px;margin-top:34px;user-select:none;-webkit-user-select:none}
+.hand{position:absolute;width:120px;height:90px;color:var(--fg)}
+.hand svg{width:100%;height:100%;display:block;overflow:visible}
+.hi{display:block;width:100%;height:100%}
+#hL{left:0;top:20px;z-index:2;cursor:grab;touch-action:none;border-radius:14px}
+#hL.grab{cursor:grabbing}
+.hr{right:0;top:8px}
+.hr svg{transform:scaleX(-1)}
+.gl{position:absolute;left:112px;right:112px;top:77px;border-top:2px dashed #d4d4d9;transition:opacity .2s}
+.gtr:not(.done) #hL:not(.grab) .hi{animation:nudge 2.4s ease-in-out infinite}
+@keyframes nudge{0%,55%,100%{transform:none}70%{transform:translateX(10px)}85%{transform:translateX(2px)}}
+.gtr.done .gl{opacity:0}
+.gtr.done .hi{animation:shake .42s ease-in-out 3}
+@keyframes shake{50%{transform:translateY(-6px)}}
+.gsp{position:absolute;left:calc(100% - 100px);top:76px;pointer-events:none}
+.gsp i{position:absolute;left:0;top:0}
+.gsp b{position:absolute;left:-1px;top:-30px;width:2px;height:9px;border-radius:2px;background:var(--fg);opacity:0}
+.gtr.done .gsp b{animation:spark .7s ease-out .2s}
+@keyframes spark{0%{opacity:0;transform:translateY(10px)}35%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
 @media (max-width:520px){.hero h1{font-size:22px}th,td{padding:9px 5px}.row{grid-template-columns:1fr 28px;gap:6px;margin-bottom:14px}.row input{grid-area:1/1}.row .x{grid-area:1/2}.row textarea{grid-area:2/1/3/3}}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#t,#top{transition:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#t,#top,#gate{transition:none}.hi,.gsp b{animation:none!important}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 </head>
 <body>
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gt"><div class="gbox"><h2 id="gt">打勾勾．不許說出去</h2><p class="gs" id="gs">把左邊的手拖到右邊，跟它打勾勾</p><div class="gtr" id="gtr"><i class="gl"></i><div class="hand" id="hL" tabindex="0" role="button" aria-label="打勾勾（可按 Enter）"><span class="hi"><svg viewBox="0 0 120 90" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M64 64H96q9 0 9-8v-5" stroke="currentColor" stroke-width="10"/><path d="M64 64H96q9 0 9-8v-5" stroke="#fff" stroke-width="6.6"/><g fill="#fff" stroke="currentColor" stroke-width="2"><rect x="2" y="38" width="17" height="38" rx="3"/><rect x="16" y="28" width="56" height="50" rx="21"/><rect x="54" y="30" width="22" height="12" rx="6"/><rect x="56" y="42" width="21" height="11" rx="5.5"/><rect x="55" y="53" width="19" height="10" rx="5"/></g><path d="M25 41c4-9 17-13 29-9" stroke="currentColor" stroke-width="2"/></svg></span></div><div class="hand hr"><span class="hi"><svg viewBox="0 0 120 90" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M64 64H96q9 0 9 8v5" stroke="currentColor" stroke-width="10"/><path d="M64 64H96q9 0 9 8v5" stroke="#fff" stroke-width="6.6"/><g fill="#fff" stroke="currentColor" stroke-width="2"><rect x="2" y="38" width="17" height="38" rx="3"/><rect x="16" y="28" width="56" height="50" rx="21"/><rect x="54" y="30" width="22" height="12" rx="6"/><rect x="56" y="42" width="21" height="11" rx="5.5"/><rect x="55" y="53" width="19" height="10" rx="5"/></g><path d="M25 41c4-9 17-13 29-9" stroke="currentColor" stroke-width="2"/></svg></span></div><div class="gsp" aria-hidden="true"><i style="transform:rotate(0deg)"><b></b></i><i style="transform:rotate(45deg)"><b></b></i><i style="transform:rotate(90deg)"><b></b></i><i style="transform:rotate(135deg)"><b></b></i><i style="transform:rotate(180deg)"><b></b></i><i style="transform:rotate(225deg)"><b></b></i><i style="transform:rotate(270deg)"><b></b></i><i style="transform:rotate(315deg)"><b></b></i></div></div></div></div>
+<script>try{if(localStorage.getItem('adholic-pinky')===new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date()))document.getElementById('gate').hidden=true}catch(e){}</script>
 
 <header><div class="in bar"><div class="logo">ADHOLIC</div><button class="btn sm" id="addP" type="button" hidden>＋ 新增成員</button></div></header>
 <main class="in">
 <div class="hero"><h1>ADHOLIC（AD）名冊</h1><p id="stat">讀取名冊中…</p><div id="msg" class="msg" hidden></div><nav class="gnav" id="gnav" aria-label="分類"></nav></div>
 <div id="cards"><p class="sub" style="padding-top:40px">讀取中…</p></div>
-<footer>知道這個網址的人都可以查看和修改這份名冊</footer>
+<footer></footer>
 </main>
 <button id="top" type="button" aria-label="回到頂端" title="回到頂端"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg><b>TOP</b></button>
 <div id="t" role="status" aria-live="polite">已複製</div>
 <div id="ov" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
 <h3 id="mt">編輯成員</h3>
-<div class="f3" id="base"><label>姓名<input id="fn" autocomplete="off"></label><label>暱稱<input id="fk" autocomplete="off"></label><label>生日<input id="fb" placeholder="1994/6/23 或 ?/8/11" autocomplete="off"></label><label>分類<input id="fg" list="gl" placeholder="例：熒萫島" autocomplete="off"></label></div><datalist id="gl"></datalist>
-<div id="phw"><div class="lab" id="phl">照片（最多 6 張，按右上 × 移除）</div><div class="phs" id="phs"></div></div>
+<div class="f3" id="base"><label>姓名<input id="fn" autocomplete="off"></label><label>暱稱<input id="fk" autocomplete="off"></label><label>生日<input id="fb" placeholder="1994/6/23 或 ?/8/11" autocomplete="off"></label><label>分類<select id="fg"></select></label></div>
+<div id="phw"><div class="lab" id="phl">照片（最多 10 張，按右上 × 移除）</div><div class="phs" id="phs"></div></div>
 <div class="lab" id="rl">喜好（沒填內容的項目不會存）</div>
 <div id="rows"></div>
 <button class="btn sm" id="addR" type="button">＋ 新增一項</button>
+<div id="mjw"><div class="lab mjl">楓之谷角色（圖片最多 5 張，按右上 × 移除）</div><div class="phs" id="mps"></div><div class="lab">職業與適合原因（兩格都空白的那組不會存）</div><div id="mjs"></div><button class="btn sm" id="addJ" type="button">＋ 再加一組職業</button></div>
+<div id="gw" hidden><div class="lab">島名稱（有成員的島不能刪；改名後，那座島的成員分類會一起改）</div><div id="gls"></div><button class="btn sm" id="addG" type="button">＋ 新增島</button></div>
 <datalist id="dl"><option value="喜歡的食物"><option value="喜歡的穿搭"><option value="遊戲"><option value="喜歡的節目"><option value="其他情報"><option value="不吃"><option value="喜歡的國家"><option value="書"><option value="運動"><option value="音樂"><option value="電影"></datalist>
 <p class="err" id="err"></p>
-<div class="act"><button class="btn bad" id="del" type="button">刪除成員</button><span class="sp"></span><button class="btn" id="cancel" type="button">取消</button><button class="btn pri" id="save" type="button">儲存</button></div>
+<div class="act"><button class="btn bad ic" id="del" type="button" aria-label="刪除成員" title="刪除成員"></button><span class="sp"></span><button class="btn" id="cancel" type="button">取消</button><button class="btn pri" id="save" type="button">儲存</button></div>
 </div></div>
 <div id="lb" hidden role="dialog" aria-modal="true" aria-label="照片"><img id="lbi" alt=""><p id="lbl"></p><p id="lbc"></p><button class="lbb" id="lbp" type="button" aria-label="上一張">‹</button><button class="lbb" id="lbn" type="button" aria-label="下一張">›</button><button class="lbb" id="lbx" type="button" aria-label="關閉">×</button></div>
 
@@ -157,9 +215,11 @@ footer{padding-block:56px 40px;font-size:12px;color:var(--sub)}
 const FB_URL='https://adholic-roster-default-rtdb.asia-southeast1.firebasedatabase.app';
 const IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>';
 const CK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
+const PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>';
+const TRASH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';
 const STD=['喜歡的食物','喜歡的穿搭','遊戲','喜歡的節目','其他情報'];
 const $=id=>document.getElementById(id),T=$('t');
-let tm,db=null,canW=false,loaded=false,groups=[],people=[],common=[],mode=null,cur=null,delArm=false;
+let tm,db=null,canW=false,loaded=false,groups=[],people=[],mode=null,cur=null,delArm=false,offName='AD島';
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 const row=(...c)=>{const r=el('tr');r.append(...c);return r};
 const cell=(...k)=>{const d=el('td');d.append(...k);return d};
@@ -172,35 +232,91 @@ const withStd=arr=>{
   return a;
 };
 let sel=null;/* 目前篩選的區塊：null＝全部，否則是區塊代號 */
-const MAXPH=6,MAXOF=30,OFFICE='AD島';let phMax=MAXPH,office=[];
+/* 照片上限：個人 10、楓之谷角色 5、AD島 30 */
+const MAXPH=10,MAXMP=5,MAXOF=30;let office=[];
 const okImg=u=>typeof u==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(u);
 const phOf=p=>(Array.isArray(p.ph)?p.ph:[]).filter(x=>x&&x.i&&okImg(x.t));
-let phs=[],phDel=[];const bigCache=new Map();
+/* 楓之谷角色：圖存 mp（格式同 ph），職業存 mj:[{j 職業, r 適合原因}] */
+const mjOf=p=>(Array.isArray(p.mj)?p.mj:[]).filter(x=>x&&(x.j||x.r)).map(x=>({j:x.j||'',r:x.r||''}));
+/* 編輯視窗的兩組照片：a＝個人照片（AD島視窗也用這組）、m＝楓之谷角色圖 */
+const PS={a:{el:'phs',list:[],del:[],max:MAXPH,ts:160},m:{el:'mps',list:[],del:[],max:MAXMP,ts:160}};
+let busyN=0;const bigCache=new Map();
 function toast(s){T.textContent=s;T.classList.add('on');clearTimeout(tm);tm=setTimeout(()=>T.classList.remove('on'),1400)}
-function copy(s,b){
-  const done=()=>{b.classList.add('ok');b.innerHTML=CK;toast('已複製');setTimeout(()=>{b.classList.remove('ok');b.innerHTML=IC},1200)};
+function writeClip(s,done){
   const fb=()=>{const a=el('textarea');a.value=s;a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();ok?done():toast('這裡無法自動複製，請長按文字自己複製')};
   try{navigator.clipboard.writeText(s).then(done,fb)}catch(e){fb()}
+}
+function copy(s,b){writeClip(s,()=>{b.classList.add('ok');b.innerHTML=CK;toast('已複製');setTimeout(()=>{b.classList.remove('ok');b.innerHTML=IC},1200)})}
+/* ALL複製：整張卡的文字（姓名、暱稱、生日、分類、喜好含五個預設項、楓之谷職業），沒填的寫「—」 */
+function cardText(p){
+  const L=[p.n||''];
+  if(p.k)L.push('暱稱：'+p.k);
+  if(p.b)L.push('生日：'+p.b+(p.b.startsWith('?')?'（年份未知）':''));
+  L.push('分類：'+(p.g||'未分類'));
+  withStd(p.p).forEach(x=>L.push((x.k||'其他')+'：'+(x.v||'—')));
+  const mj=mjOf(p);(mj.length?mj:[{j:'',r:''}]).forEach(x=>L.push('楓之谷職業：'+(x.j||'—'),'適合原因：'+(x.r||'—')));
+  return L.join('\n');
+}
+function copyAll(p,b){writeClip(cardText(p),()=>{b.classList.add('ok');b.textContent='已複製';toast(`已複製 ${p.n||''} 的資料`);setTimeout(()=>{b.classList.remove('ok');b.textContent='ALL複製'},1400)})}
+/* 下載照片：個人照片＋楓之谷角色圖，一張一個檔；有大圖用大圖，找不到就用小圖 */
+const imgsOf=p=>[...phOf(p).map((x,i)=>({x,f:`${i+1}`})),...phOf({ph:p.mp}).map((x,i)=>({x,f:`楓之谷-${i+1}`}))];
+function saveData(d,name){
+  const m=d.match(/^data:(image\/(jpeg|png|webp));base64,(.*)$/);if(!m)return false;
+  const bin=atob(m[3]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  const url=URL.createObjectURL(new Blob([u],{type:m[1]})),a=el('a');a.href=url;a.download=name+'.'+(m[2]==='jpeg'?'jpg':m[2]);
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),20000);return true;
+}
+async function dlPhotos(p,b){
+  const L=imgsOf(p);if(!L.length||b.disabled)return;
+  const nm=(p.n||'照片').replace(/[\\/:*?"<>|]/g,'');let small=0;b.disabled=true;
+  for(let k=0;k<L.length;k++){
+    b.textContent=`下載中 ${k+1}/${L.length}`;const x=L[k].x;let d=bigCache.get(x.i);
+    if(!d){try{const v=await db.get('photos/'+x.i);if(okImg(v&&v.d)){d=v.d;bigCache.set(x.i,d)}}catch(e){}}
+    if(!d){d=x.t;small++}
+    saveData(d,`${nm}-${L[k].f}`);await new Promise(r=>setTimeout(r,400));
+  }
+  b.disabled=false;b.textContent='下載照片';
+  toast(`已送出 ${L.length} 張下載`+(small?`（${small} 張找不到大圖，用小圖）`:''));
 }
 function C(s){const w=el('span','c'),b=el('button','cp');b.type='button';b.title='複製';b.setAttribute('aria-label','複製 '+s);b.innerHTML=IC;b.onclick=()=>copy(s,b);w.append(el('span',null,s),b);return w}
 function btn(t,f){const b=el('button','btn sm',t);b.type='button';b.onclick=f;return b}
 
+/* 視窗開著時背景不能捲：任何一層（編輯視窗、看大圖、打勾勾）開著就把 body 固定住，全關才放開並回到原位 */
+let locked=false,lockY=0;
+function syncLock(){
+  const any=['ov','lb','gate'].some(id=>!$(id).hidden);if(any===locked)return;locked=any;const s=document.body.style;
+  if(any){lockY=scrollY;const sw=innerWidth-document.documentElement.clientWidth;Object.assign(s,{position:'fixed',top:-lockY+'px',left:'0',right:'0',overflow:'hidden',paddingRight:sw>0?sw+'px':''})}
+  else{Object.assign(s,{position:'',top:'',left:'',right:'',overflow:'',paddingRight:''});scrollTo({top:lockY,behavior:'instant'})}
+}
+
+function thumbs(list,label,open){
+  const w=el('div','th');
+  list.forEach((x,i)=>{const b=el('button'),im=el('img');b.type='button';b.setAttribute('aria-label',label(i));im.src=x.t;im.alt='';im.loading='lazy';b.append(im);b.onclick=()=>open(i);w.append(b)});
+  return w;
+}
+const dash=()=>el('span','sub','—');
 function card(p){
   const c=el('div','card'),hd=el('div','ch'),h=el('h3'),s=el('span','sub');
   c.id='p-'+p.id;if(p.k)s.append(C(p.k));
   if(p.b){s.append(C(p.b));if(p.b.startsWith('?'))s.append(el('span','note','年份未知'))}
   h.append(C(p.n||''),s);hd.append(h);
-  if(canW)hd.append(btn(hasP(p)?'編輯':'＋ 填寫',()=>openP(p)));
+  {const bx=el('div','cb'),a=el('button','btn sm c1','ALL複製'),d=el('button','btn sm c2','下載照片'),n=imgsOf(p).length;
+    a.type=d.type='button';a.title='複製這張卡的全部文字';a.onclick=()=>copyAll(p,a);
+    d.disabled=!n;d.title=n?`下載 ${n} 張照片`:'還沒有照片可以下載';d.onclick=()=>dlPhotos(p,d);
+    bx.append(a,d);if(canW)bx.append(btn(hasP(p)?'編輯':'＋ 填寫',()=>openP(p)));hd.append(bx)}
   c.append(hd);
   const ph=phOf(p);
-  if(ph.length){
-    const w=el('div','th');
-    ph.forEach((x,i)=>{const b=el('button'),im=el('img');b.type='button';b.setAttribute('aria-label',`看 ${p.n||''} 的第 ${i+1} 張照片`);im.src=x.t;im.alt='';im.loading='lazy';b.append(im);b.onclick=()=>openLb(p,i);w.append(b)});
-    c.append(w);
-  }
+  if(ph.length)c.append(thumbs(ph,i=>`看 ${p.n||''} 的第 ${i+1} 張照片`,i=>openLb(p,i)));
   const t=el('table','kv'),tb=el('tbody');
-  withStd(p.p).forEach(x=>tb.append(row(el('th',null,x.k),cell(x.v?C(x.v):el('span','sub','—')))));
+  withStd(p.p).forEach(x=>tb.append(row(el('th',null,x.k),cell(x.v?C(x.v):dash()))));
   t.append(tb);c.append(t);
+  /* 楓之谷角色：專屬欄位，沒填也顯示 */
+  const mp=phOf({ph:p.mp}),mj=mjOf(p),m=el('div','mp');
+  m.append(el('div','mph','楓之谷角色'));
+  if(mp.length)m.append(thumbs(mp,i=>`看 ${p.n||''} 的楓之谷角色第 ${i+1} 張圖`,i=>openLb({n:(p.n||'')+'・楓之谷角色',ph:p.mp},i)));
+  const mt=el('table','kv'),mb=el('tbody');
+  (mj.length?mj:[{j:'',r:''}]).forEach((x,i)=>{const r1=row(el('th',null,'職業'),cell(x.j?C(x.j):dash()));if(i)r1.className='gap';mb.append(r1,row(el('th',null,'適合原因'),cell(x.r?C(x.r):dash())))});
+  mt.append(mb);m.append(mt);c.append(m);
   return c;
 }
 function render(){
@@ -208,14 +324,14 @@ function render(){
   const n=people.length,has=people.filter(hasP).length;
   $('stat').textContent=n?`共 ${n} 位生存者 · 已收到喜好 ${has} 位 · 尚未收到 ${n-has} 位`:'還沒有成員';
   const G=$('cards'),N=$('gnav');G.replaceChildren();N.replaceChildren(chip(null,'All'));
-  /* AD島：辦公室環境照相簿，固定在所有島最上面，不算成員 */
-  {const of=phOf({ph:office}),sec=el('section','grp'),sh=el('div','sh'),h=el('h2',null,OFFICE);
+  /* AD島：辦公室環境照相簿，固定在所有島最上面，不算成員；名稱可在島名編輯改（存 meta/groups.office） */
+  {const of=phOf({ph:office}),sec=el('section','grp'),sh=el('div','sh'),h=el('h2',null,offName);
     sec.id='gad';sec.dataset.k='o';h.append(el('span','cnt',of.length+' 張'));sh.append(h);
     if(canW)sh.append(btn(of.length?'編輯照片':'＋ 加照片',openO));sec.append(sh);
-    if(of.length){const g=el('div','gal');of.forEach((x,i)=>{const b=el('button'),im=el('img');b.type='button';b.setAttribute('aria-label',`看 AD 辦公室第 ${i+1} 張照片`);im.src=x.t;im.alt='';im.loading='lazy';b.append(im);b.onclick=()=>openLb({n:OFFICE,ph:office},i);g.append(b)});sec.append(g)}
+    if(of.length){const g=el('div','gal');of.forEach((x,i)=>{const b=el('button'),im=el('img');b.type='button';b.setAttribute('aria-label',`看 ${offName} 第 ${i+1} 張照片`);im.src=x.t;im.alt='';im.loading='lazy';b.append(im);b.onclick=()=>openLb({n:offName,ph:office},i);g.append(b)});sec.append(g)}
     else sec.append(el('p','empty','還沒有辦公室照片'+(canW?'，按右邊「＋ 加照片」':'')));
-    G.append(sec);N.append(chip('o',OFFICE,of.length));}
-  if(!n){G.append(el('p','msg',canW?'還沒有成員，按右上「＋ 新增成員」開始填':'還沒有成員'));applySel();return}
+    G.append(sec);N.append(chip('o',offName,of.length));}
+  if(!n){G.append(el('p','msg',canW?'還沒有成員，按右上「＋ 新增成員」開始填':'還沒有成員'));gEdit(N);applySel();return}
   const L=[...groups];people.forEach(p=>{if(p.g&&!L.includes(p.g))L.push(p.g)});
   const sets=L.map(g=>[g,people.filter(p=>p.g===g)]).filter(x=>x[1].length);
   const none=people.filter(p=>!p.g);if(none.length)sets.push(['未分類',none]);
@@ -225,26 +341,27 @@ function render(){
     list.forEach(p=>gr.append(card(p)));sec.append(sh,gr);G.append(sec);
     N.append(chip('g:'+g,g,list.length));
   });
-  applySel();
+  gEdit(N);applySel();
 }
 /* 篩選按鈕：key＝null 是 All；按已選的那顆＝取消回到 All */
 function chip(key,label,count){
-  const b=el('button',null,label);b.type='button';if(key!==null)b.dataset.k=key;
+  const b=el('button','chip',label);b.type='button';if(key!==null)b.dataset.k=key;
   if(count!=null)b.append(el('span',null,String(count)));
   b.onclick=()=>{sel=(key===null||sel===key)?null:key;applySel()};
   return b;
 }
+function gEdit(N){if(!canW)return;const e=el('button','gedit');e.type='button';e.title='編輯島名稱';e.setAttribute('aria-label','編輯島名稱');e.innerHTML=PEN;e.onclick=openG;N.append(e)}
 function applySel(){
   const secs=[...$('cards').children].filter(s=>s.dataset.k);
   if(sel!==null&&!secs.some(s=>s.dataset.k===sel))sel=null;/* 選的島被刪光了就回到全部 */
   secs.forEach(s=>{s.hidden=sel!==null&&s.dataset.k!==sel});
-  [...$('gnav').children].forEach(b=>{const on=(b.dataset.k??null)===sel;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
+  [...$('gnav').querySelectorAll('.chip')].forEach(b=>{const on=(b.dataset.k??null)===sel;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
 }
 
 /* 看大圖：先放小圖墊著，大圖讀到再換上；大圖只在點開時才下載 */
 let lbP=null,lbI=0,lbX=null;
-function openLb(p,i){lbP=p;$('lb').hidden=false;showLb(i);$('lbx').focus()}
-function closeLb(){$('lb').hidden=true;$('lbi').removeAttribute('src');lbP=null}
+function openLb(p,i){lbP=p;$('lb').hidden=false;syncLock();showLb(i);$('lbx').focus()}
+function closeLb(){$('lb').hidden=true;$('lbi').removeAttribute('src');lbP=null;syncLock()}
 async function showLb(i){
   const ph=phOf(lbP);if(!ph.length)return closeLb();
   lbI=(i+ph.length)%ph.length;const x=ph[lbI],im=$('lbi');
@@ -278,20 +395,21 @@ async function shrink(file,ts){
   if(t.length>=58000)throw new Error('big');
   return{t,d};
 }
-function renderPhs(){
-  const w=$('phs');w.replaceChildren();
-  phs.forEach((x,i)=>{const t=el('div','pt'),im=el('img'),b=el('button','x2','×');im.src=x.t;im.alt='';b.type='button';b.setAttribute('aria-label',`移除第 ${i+1} 張照片`);b.onclick=()=>{if(!x.isNew)phDel.push(x.i);phs.splice(i,1);renderPhs()};t.append(im,b);w.append(t)});
-  if(phs.length<phMax){
-    const l=el('label','addph'),inp=el('input');inp.type='file';inp.accept='image/*';inp.multiple=true;inp.setAttribute('aria-label','加照片');
+function renderPhs(k){
+  const S=PS[k],w=$(S.el),what=k==='m'?'圖片':'照片';w.replaceChildren();
+  S.list.forEach((x,i)=>{const t=el('div','pt'),im=el('img'),b=el('button','x2','×');im.src=x.t;im.alt='';b.type='button';b.setAttribute('aria-label',`移除第 ${i+1} 張${what}`);b.onclick=()=>{if(!x.isNew)S.del.push(x.i);S.list.splice(i,1);renderPhs(k)};t.append(im,b);w.append(t)});
+  if(S.list.length<S.max){
+    const l=el('label','addph'),inp=el('input');inp.type='file';inp.accept='image/*';inp.multiple=true;inp.setAttribute('aria-label',k==='m'?'加楓之谷角色圖片':'加照片');
     inp.onchange=async()=>{
-      const fs=[...inp.files],arr=phs;if(!fs.length)return;
-      l.classList.add('busy');l.firstChild.textContent='處理中…';$('save').disabled=true;let bad=0,over=0;
-      for(const f of fs){if(arr.length>=phMax){over++;continue}try{const r=await shrink(f,mode==='o'?280:160);arr.push({i:newKey(),t:r.t,d:r.d,isNew:true})}catch(e){bad++}}
-      if(phs!==arr)return;
-      $('err').textContent=[bad?`有 ${bad} 張照片讀不到，請換成 JPG 或 PNG 再試`:'',over?`最多 ${phMax} 張，多的 ${over} 張沒有加入`:''].filter(Boolean).join('；');
-      $('save').disabled=false;renderPhs();
+      const fs=[...inp.files],arr=S.list;if(!fs.length)return;
+      l.classList.add('busy');l.firstChild.textContent='處理中…';busyN++;$('save').disabled=true;let bad=0,over=0;
+      for(const f of fs){if(arr.length>=S.max){over++;continue}try{const r=await shrink(f,S.ts);arr.push({i:newKey(),t:r.t,d:r.d,isNew:true})}catch(e){bad++}}
+      if(S.list!==arr)return;/* 視窗已關掉重開，這批不算 */
+      busyN--;
+      $('err').textContent=[bad?`有 ${bad} 張${what}讀不到，請換成 JPG 或 PNG 再試`:'',over?`最多 ${S.max} 張，多的 ${over} 張沒有加入`:''].filter(Boolean).join('；');
+      if(!busyN)$('save').disabled=false;renderPhs(k);
     };
-    l.append(document.createTextNode('＋ 加照片'),inp);w.append(l);
+    l.append(document.createTextNode(k==='m'?'＋ 加圖片':'＋ 加照片'),inp);w.append(l);
   }
 }
 
@@ -302,69 +420,152 @@ function addRow(k='',v=''){
   x.type='button';x.setAttribute('aria-label','移除這一項');x.onclick=()=>r.remove();b.oninput=()=>fit(b);
   r.append(a,b,x);$('rows').append(r);fit(b);
 }
+/* 楓之谷職業：一組＝職業＋適合原因，按「＋ 新增職業」再多一組 */
+function addJob(j='',rs=''){
+  const r=el('div','row'),a=el('input'),b=el('textarea'),x=el('button','x','×');
+  a.value=j;a.maxLength=30;a.placeholder='職業';a.setAttribute('aria-label','楓之谷職業');
+  b.value=rs;b.rows=1;b.placeholder='適合原因';b.setAttribute('aria-label','適合原因');
+  x.type='button';x.setAttribute('aria-label','移除這個職業');x.onclick=()=>r.remove();b.oninput=()=>fit(b);
+  r.append(a,b,x);$('mjs').append(r);fit(b);return r;
+}
+const readMj=()=>[...$('mjs').children].map(r=>({j:r.children[0].value.trim(),r:r.children[1].value.trim()})).filter(x=>x.j||x.r);
+/* 島名編輯：每列記住原本的名字（_o：'o'＝AD島、島名、null＝新增），存檔時據此改名並連動成員的分類 */
+function addGRow(name,orig){
+  const r=el('div','grow'),a=el('input'),n=el('span','gcnt'),x=el('button','x','×');
+  a.value=name;a.maxLength=20;a.placeholder='島名';a.setAttribute('aria-label','島名');r._o=orig;x.type='button';
+  if(orig==='o'){n.textContent='辦公室照片';x.style.visibility='hidden';x.tabIndex=-1;x.setAttribute('aria-hidden','true')}
+  else{const c=orig?people.filter(p=>p.g===orig).length:0;n.textContent=c+' 人';
+    if(c){x.disabled=true;x.title='這座島還有成員，不能刪';x.setAttribute('aria-label',`${orig} 還有成員，不能刪`)}
+    else{x.title='刪除這座島';x.setAttribute('aria-label','刪除這座島');x.onclick=()=>r.remove()}}
+  r.append(a,n,x);$('gls').append(r);return r;
+}
 const fit=t=>{t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'};
-function openBox(){delArm=false;$('del').textContent='刪除成員';$('err').textContent='';$('save').disabled=false;$('save').textContent='儲存';$('ov').hidden=false;$('rows').querySelectorAll('textarea').forEach(fit);(mode==='p'?$('fn'):$('rows').querySelector('input'))?.focus()}
+function show(m){
+  $('base').hidden=$('rl').hidden=$('rows').hidden=$('addR').hidden=$('mjw').hidden=m!=='p';
+  $('phw').hidden=m==='g';$('gw').hidden=m!=='g';$('del').hidden=!(m==='p'&&cur);
+}
+function setDel(){const d=$('del');d.classList.toggle('arm',delArm);d.innerHTML=TRASH+(delArm?'<span>再按一次刪除</span>':'');d.setAttribute('aria-label',delArm?'再按一次就刪除成員':'刪除成員');d.title=delArm?'再按一次就刪除':'刪除成員'}
+function openBox(){
+  delArm=false;busyN=0;setDel();$('err').textContent='';$('save').disabled=false;$('save').textContent='儲存';
+  $('ov').hidden=false;syncLock();$('ov').querySelector('.modal').scrollTop=0;$('ov').querySelectorAll('textarea').forEach(fit);
+  (mode==='p'?$('fn'):mode==='g'?$('gls').querySelector('input'):null)?.focus();
+}
+function fillG(g){const s=$('fg'),L=[...groups];if(g&&!L.includes(g))L.push(g);s.replaceChildren(new Option('（未分類）',''),...L.map(x=>new Option(x,x)));s.value=g}
 function openP(p){
-  mode='p';cur=p||null;$('mt').textContent=p?'編輯成員':'新增成員';$('base').hidden=$('rl').hidden=$('rows').hidden=$('addR').hidden=false;$('rl').textContent='喜好（沒填內容的項目不會存）';
-  phMax=MAXPH;$('phl').textContent=`照片（最多 ${MAXPH} 張，按右上 × 移除）`;
-  $('fn').value=p?.n||'';$('fk').value=p?.k||'';$('fb').value=p?.b||'';$('fg').value=p?.g||'';$('gl').replaceChildren(...groups.map(g=>{const o=el('option');o.value=g;return o}));$('rows').replaceChildren();
-  withStd(p?.p).forEach(x=>addRow(x.k,x.v));$('del').hidden=!p;
-  phs=(p?phOf(p):[]).map(x=>({i:x.i,t:x.t}));phDel=[];$('phw').hidden=false;renderPhs();openBox();
+  mode='p';cur=p||null;$('mt').textContent=p?'編輯成員':'新增成員';show('p');
+  PS.a.max=MAXPH;PS.a.ts=160;$('phl').textContent=`照片（最多 ${MAXPH} 張，按右上 × 移除）`;
+  $('fn').value=p?.n||'';$('fk').value=p?.k||'';$('fb').value=p?.b||'';fillG(p?.g||'');$('rows').replaceChildren();
+  withStd(p?.p).forEach(x=>addRow(x.k,x.v));
+  $('mjs').replaceChildren();const mj=p?mjOf(p):[];(mj.length?mj:[{j:'',r:''}]).forEach(x=>addJob(x.j,x.r));
+  PS.a.list=(p?phOf(p):[]).map(x=>({i:x.i,t:x.t}));PS.a.del=[];
+  PS.m.list=(p?phOf({ph:p.mp}):[]).map(x=>({i:x.i,t:x.t}));PS.m.del=[];
+  renderPhs('a');renderPhs('m');openBox();
 }
 function openO(){
-  mode='o';cur=null;$('mt').textContent=OFFICE+' 辦公室照片';$('base').hidden=$('rl').hidden=$('rows').hidden=$('addR').hidden=$('del').hidden=true;$('rows').replaceChildren();
-  phMax=MAXOF;$('phl').textContent=`照片（最多 ${MAXOF} 張，按右上 × 移除）`;
-  phs=phOf({ph:office}).map(x=>({i:x.i,t:x.t}));phDel=[];$('phw').hidden=false;renderPhs();openBox();
+  mode='o';cur=null;$('mt').textContent=offName+' 辦公室照片';show('o');$('rows').replaceChildren();
+  PS.a.max=MAXOF;PS.a.ts=280;$('phl').textContent=`照片（最多 ${MAXOF} 張，按右上 × 移除）`;
+  PS.a.list=phOf({ph:office}).map(x=>({i:x.i,t:x.t}));PS.a.del=[];PS.m.list=[];PS.m.del=[];renderPhs('a');openBox();
 }
-async function uploadNew(owner){for(const x of phs.filter(x=>x.isNew&&!x.up)){$('save').textContent='上傳照片中…';await db.doc('photos/'+x.i).set({d:x.d,p:owner});x.up=true}}
-const closeBox=()=>{$('ov').hidden=true};
+function openG(){
+  mode='g';cur=null;$('mt').textContent='編輯島名稱';show('g');
+  $('gls').replaceChildren();addGRow(offName,'o');groups.forEach(g=>addGRow(g,g));openBox();
+}
+async function uploadNew(owner,keys){for(const k of keys)for(const x of PS[k].list.filter(x=>x.isNew&&!x.up)){$('save').textContent='上傳照片中…';await db.doc('photos/'+x.i).set({d:x.d,p:owner});x.up=true}}
+const closeBox=()=>{$('ov').hidden=true;syncLock()};
 $('cancel').onclick=closeBox;
 document.addEventListener('keydown',e=>{
-  if(!$('lb').hidden){if(e.key==='Escape')closeLb();else if(e.key==='ArrowLeft')showLb(lbI-1);else if(e.key==='ArrowRight')showLb(lbI+1)}});
+  if(!$('gate').hidden)return;
+  if(!$('lb').hidden){if(e.key==='Escape')closeLb();else if(e.key==='ArrowLeft')showLb(lbI-1);else if(e.key==='ArrowRight')showLb(lbI+1);return}
+  /* 填寫視窗可按 Esc 關（＝取消）；點背景仍然不關。打中文選字時的 Esc、儲存中都不關 */
+  if(!$('ov').hidden&&e.key==='Escape'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();if($('save').textContent==='儲存')closeBox()}
+});
 $('addR').onclick=()=>addRow();
+$('addJ').onclick=()=>addJob().querySelector('input').focus();
+$('addG').onclick=()=>addGRow('',null).querySelector('input').focus();
 /* 島按鈕捲出畫面（被上方標題列蓋住）就出現 TOP */
 {const b=$('top'),f=()=>b.classList.toggle('on',scrollY>0&&$('gnav').getBoundingClientRect().bottom<60);addEventListener('scroll',f,{passive:true});addEventListener('resize',f);f();
   b.onclick=()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
 $('addP').onclick=()=>openP(null);
 const readRows=()=>[...$('rows').children].map(r=>({k:r.children[0].value.trim(),v:r.children[1].value.trim()})).filter(x=>x.v).map(x=>({k:x.k||'其他',v:x.v}));
+async function saveG(){
+  const S=$('save'),E=m=>{$('err').textContent=m};
+  const rows=[...$('gls').children].map(r=>({o:r._o,n:r.querySelector('input').value.trim()}));
+  if(rows.some(r=>!r.n))return E('島名不能空白');
+  const names=rows.map(r=>r.n),dup=names.find((x,i)=>names.indexOf(x)!==i);if(dup)return E(`「${dup}」重複了，島名不能一樣`);
+  if(names.some(x=>x==='All'||x==='未分類'))return E('「All」「未分類」是網頁保留用字，請換一個名字');
+  const off=rows.find(r=>r.o==='o').n,isl=rows.filter(r=>r.o!=='o');
+  const gone=groups.filter(g=>!isl.some(r=>r.o===g)),stuck=gone.find(g=>people.some(p=>p.g===g));
+  if(stuck)return E(`「${stuck}」還有成員，不能刪`);
+  const ren={};isl.forEach(r=>{if(r.o&&r.o!==r.n)ren[r.o]=r.n});
+  const upd={'meta/groups':{items:isl.map(r=>r.n),office:off}};
+  people.forEach(p=>{if(p.g&&ren[p.g])upd['people/'+p.id+'/g']=ren[p.g]});/* 改島名時，這座島的成員分類一起改 */
+  /* 正在篩選的島被改名：存完改選新名字（存完兩邊資料都到了才重畫，避免中途畫面以為島不見而跳回 All） */
+  const want=(sel&&sel.startsWith('g:')&&ren[sel.slice(2)])?'g:'+ren[sel.slice(2)]:sel;
+  S.disabled=true;S.textContent='儲存中…';
+  try{await db.update(upd);sel=want;closeBox();render();toast('已儲存')}
+  catch(e){E('沒存成功（'+(e?.code||'錯誤')+'），請再按一次儲存');S.disabled=false;S.textContent='儲存'}
+}
 $('save').onclick=async()=>{
-  const items=readRows();let ref,body;
+  if(mode==='g')return saveG();
+  const S=$('save'),fail=m=>{$('err').textContent=m;S.disabled=false;S.textContent='儲存'};
+  let ref,body,dels=[];
   if(mode==='p'){
     const n=$('fn').value.trim(),b=$('fb').value.trim().replace(/[／.\-]/g,'/').replace(/？/g,'?');
     if(!n){$('err').textContent='請填姓名';return}
     if(b&&!md(b)){$('err').textContent='生日請寫成 1994/6/23，年份不知道寫 ?/8/11';return}
     const id=cur?cur.id:'p'+Date.now().toString(36);
     const o=cur?cur.o:people.reduce((m,p)=>Math.max(m,p.o||0),0)+1;
-    body={o,n,k:$('fk').value.trim(),b,g:$('fg').value.trim(),p:items};if(cur?.img)body.img=cur.img;
-    if(phs.length)body.ph=phs.map(x=>({i:x.i,t:x.t}));
-    ref=db.doc('people/'+id);
-    $('save').disabled=true;
-    try{await uploadNew(id)}
-    catch(e){$('err').textContent='照片沒上傳成功（'+(e?.code||'錯誤')+'），請再按一次儲存';$('save').disabled=false;$('save').textContent='儲存';return}
+    body={o,n,k:$('fk').value.trim(),b,g:$('fg').value,p:readRows()};if(cur?.img)body.img=cur.img;
+    if(PS.a.list.length)body.ph=PS.a.list.map(x=>({i:x.i,t:x.t}));
+    if(PS.m.list.length)body.mp=PS.m.list.map(x=>({i:x.i,t:x.t}));
+    const mj=readMj();if(mj.length)body.mj=mj;
+    ref=db.doc('people/'+id);dels=[...PS.a.del,...PS.m.del];
+    S.disabled=true;
+    try{await uploadNew(id,['a','m'])}catch(e){return fail('照片沒上傳成功（'+(e?.code||'錯誤')+'），請再按一次儲存')}
   }else if(mode==='o'){
-    body=phs.length?{ph:phs.map(x=>({i:x.i,t:x.t}))}:null;ref=db.doc('office');
-    $('save').disabled=true;
-    try{await uploadNew('office')}
-    catch(e){$('err').textContent='照片沒上傳成功（'+(e?.code||'錯誤')+'），請再按一次儲存';$('save').disabled=false;$('save').textContent='儲存';return}
-  }else{body={items};ref=db.doc('meta/common')}
-  $('save').disabled=true;$('save').textContent='儲存中…';
-  try{await ref.set(body);if(mode==='p'&&body.g&&!groups.includes(body.g))await db.doc('meta/groups').set({items:[...groups,body.g]});
-    if((mode==='p'||mode==='o')&&phDel.length){const ks=phDel;phDel=[];await Promise.all(ks.map(k=>db.doc('photos/'+k).delete().catch(()=>{})))}
+    body=PS.a.list.length?{ph:PS.a.list.map(x=>({i:x.i,t:x.t}))}:null;ref=db.doc('office');dels=[...PS.a.del];
+    S.disabled=true;
+    try{await uploadNew('office',['a'])}catch(e){return fail('照片沒上傳成功（'+(e?.code||'錯誤')+'），請再按一次儲存')}
+  }else return;
+  S.disabled=true;S.textContent='儲存中…';
+  try{await ref.set(body);if(mode==='p'&&body.g&&!groups.includes(body.g))await db.doc('meta/groups').set({items:[...groups,body.g],office:offName});
+    if(dels.length){PS.a.del=[];PS.m.del=[];await Promise.all(dels.map(k=>db.doc('photos/'+k).delete().catch(()=>{})))}
     closeBox();toast('已儲存')}
-  catch(e){$('err').textContent='沒存成功（'+(e?.code||'錯誤')+'），請再按一次儲存';$('save').disabled=false;$('save').textContent='儲存'}
+  catch(e){fail('沒存成功（'+(e?.code||'錯誤')+'），請再按一次儲存')}
 };
 $('del').onclick=async()=>{
-  if(!delArm){delArm=true;$('del').textContent='再按一次就刪除';return}
+  if(!delArm){delArm=true;setDel();return}
   $('del').disabled=true;
-  try{const ks=[...phOf(cur).map(x=>x.i),...phDel];await db.doc('people/'+cur.id).delete();await Promise.all(ks.map(k=>db.doc('photos/'+k).delete().catch(()=>{})));closeBox();toast('已刪除')}
+  try{const ks=[...phOf(cur).map(x=>x.i),...phOf({ph:cur.mp}).map(x=>x.i),...PS.a.del,...PS.m.del];await db.doc('people/'+cur.id).delete();await Promise.all(ks.map(k=>db.doc('photos/'+k).delete().catch(()=>{})));closeBox();toast('已刪除')}
   catch(e){$('err').textContent='沒刪成功（'+(e?.code||'錯誤')+'）'}
   finally{$('del').disabled=false}
 };
+
+/* 進站打勾勾：把左手拖到右手（或按 Enter），勾到就進站；台北日期每天一次，記在這台裝置 */
+(()=>{
+  const G=$('gate');if(G.hidden)return;
+  const tr=$('gtr'),h=$('hL');let x=0,drag=null,done=false;
+  const max=()=>Math.max(0,tr.clientWidth-200);
+  const put=(v,anim)=>{x=v;h.style.transition=anim?'transform .25s ease':'none';h.style.transform=`translateX(${v}px)`};
+  function finish(){
+    if(done)return;done=true;drag=null;h.classList.remove('grab');put(max(),true);tr.classList.add('done');$('gs').textContent='約好了，不許說出去！';
+    try{localStorage.setItem('adholic-pinky',new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date()))}catch(e){}
+    const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setTimeout(()=>{G.classList.add('out');setTimeout(()=>{G.hidden=true;syncLock()},rm?0:420)},rm?400:1400);
+  }
+  h.addEventListener('pointerdown',e=>{if(done)return;drag={s:e.clientX,b:x};try{h.setPointerCapture(e.pointerId)}catch(_){}h.classList.add('grab');e.preventDefault()});
+  h.addEventListener('pointermove',e=>{if(!drag)return;const v=Math.max(0,Math.min(max(),drag.b+e.clientX-drag.s));put(v,false);if(v>=max()-4)finish()});
+  const up=()=>{if(!drag)return;drag=null;h.classList.remove('grab');if(!done)put(0,true)};
+  h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up);
+  h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();finish()}});
+})();
+syncLock();
 
 function fbAdapter(root){
   const r=p=>root.child(p),E=err=>e=>err&&err({code:e&&e.code||'unavailable'});
   return{
     get:p=>r(p).once('value').then(s=>s.val()),
+    update:o=>root.update(o),
     collection:c=>({orderBy:f=>({onSnapshot:(next,err)=>{
       const h=snap=>{const v=snap.val()||{};const docs=Object.keys(v).map(id=>({id,data:()=>v[id]})).sort((a,b)=>(a.data()[f]??1e9)-(b.data()[f]??1e9));next({docs,metadata:{fromCache:false}})};
       r(c).on('value',h,E(err));return()=>r(c).off('value',h)}})}),
@@ -379,7 +580,7 @@ function fbAdapter(root){
   canW=true;$('addP').hidden=false;
   const tmr=setTimeout(()=>msg('資料還在讀取，網路可能比較慢'),10000);
   db.collection('people').orderBy('o').onSnapshot(s=>{clearTimeout(tmr);msg('');people=s.docs.map(d=>({id:d.id,...d.data()}));loaded=true;render()},e=>{clearTimeout(tmr);msg('名冊讀取失敗（'+e.code+'），請重新整理')});
-  db.doc('meta/groups').onSnapshot(s=>{groups=(s.exists&&s.data().items)||[];render()},()=>{});
+  db.doc('meta/groups').onSnapshot(s=>{const v=(s.exists&&s.data())||{};groups=Array.isArray(v.items)?v.items:[];offName=typeof v.office==='string'&&v.office.trim()?v.office:'AD島';render()},()=>{});
   db.doc('office').onSnapshot(s=>{const v=s.exists&&s.data();office=(v&&Array.isArray(v.ph))?v.ph:[];render()},()=>{});
 })();
 </script>
