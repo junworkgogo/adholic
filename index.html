@@ -682,7 +682,7 @@ function renderDw(){
     tx.id='dtx';tx.rows=3;tx.maxLength=DMAX;tx.placeholder='寫點什麼…';tx.value=drafts[k]||'';tx.setAttribute('aria-label',`寫進${n}的記事本`);
     tx.oninput=()=>{drafts[k]=tx.value;fit(tx)};no.type=go.type='button';
     no.onclick=()=>{meSet(null);dvEdit=null;renderDw();renderDl()};go.onclick=()=>sendDv(go);
-    a.append(no,el('span','sp'),go);w.append(tx,a,el('p','dnote','網站沒有密碼，誰按「我是…」都能寫，請只寫自己的記事本'));fit(tx);
+    a.append(no,el('span','sp'),go);w.append(tx,a);fit(tx);
   }else{
     const b=el('button','lnk',`我是${n}，我要寫`);b.type='button';b.onclick=()=>{meSet(k);renderDw();renderDl();$('dtx').focus()};
     w.append(b);
