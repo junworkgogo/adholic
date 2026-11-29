@@ -315,17 +315,18 @@ function writeClip(s,done){
   try{navigator.clipboard.writeText(s).then(done,fb)}catch(e){fb()}
 }
 function copy(s,b){writeClip(s,()=>{b.classList.add('ok');b.innerHTML=CK;toast('已複製');setTimeout(()=>{b.classList.remove('ok');b.innerHTML=IC},1200)})}
-/* ALL複製：整張卡的文字（姓名、暱稱、生日、分類、喜好含五個預設項、楓之谷職業），沒填的寫「—」 */
+/* 複製文字：整張卡的文字（姓名、暱稱、生日、分類、喜好、楓之谷職業）；沒填的欄位整行不複製（11/29 使用者要求，原本寫「—」） */
 function cardText(p){
   const L=[p.n||''];
   if(p.k)L.push('暱稱：'+p.k);
   if(p.b)L.push('生日：'+p.b+(p.b.startsWith('?')?'（年份未知）':''));
-  L.push('分類：'+(p.g||'未分類'));
-  withStd(p.p).forEach(x=>L.push((x.k||'其他')+'：'+(x.v||'—')));
-  const mj=mjOf(p);(mj.length?mj:[{j:'',r:''}]).forEach(x=>L.push('楓之谷職業：'+(x.j||'—'),'適合原因：'+(x.r||'—')));
+  const has=v=>!!(v&&String(v).trim());
+  if(has(p.g))L.push('分類：'+p.g);
+  withStd(p.p).forEach(x=>{if(has(x.v))L.push((x.k||'其他')+'：'+x.v)});
+  mjOf(p).forEach(x=>{if(has(x.j))L.push('楓之谷職業：'+x.j);if(has(x.r))L.push('適合原因：'+x.r)});
   return L.join('\n');
 }
-function copyAll(p,b){writeClip(cardText(p),()=>{b.classList.add('ok');b.textContent='已複製';toast(`已複製 ${p.n||''} 的資料`);setTimeout(()=>{b.classList.remove('ok');b.textContent='ALL複製'},1400)})}
+function copyAll(p,b){writeClip(cardText(p),()=>{b.classList.add('ok');b.textContent='已複製';toast(`已複製 ${p.n||''} 的資料`);setTimeout(()=>{b.classList.remove('ok');b.textContent='複製文字'},1400)})}
 /* 下載照片：個人照片＋楓之谷角色圖，一張一個檔；有大圖用大圖，找不到就用小圖 */
 const imgsOf=p=>[...phOf(p).map((x,i)=>({x,f:`${i+1}`})),...phOf({ph:p.mp}).map((x,i)=>({x,f:`楓之谷-${i+1}`}))];
 function saveData(d,name){
@@ -368,7 +369,7 @@ function card(p){
   c.id='p-'+p.id;if(p.k)s.append(C(p.k));
   if(p.b){s.append(C(p.b));if(p.b.startsWith('?'))s.append(el('span','note','年份未知'))}
   h.append(C(p.n||''),s);hd.append(h);
-  {const bx=el('div','cb'),a=el('button','btn sm c1','ALL複製'),d=el('button','btn sm c2','下載照片'),n=imgsOf(p).length;
+  {const bx=el('div','cb'),a=el('button','btn sm c1','複製文字'),d=el('button','btn sm c2','下載照片'),n=imgsOf(p).length;
     a.type=d.type='button';a.title='複製這張卡的全部文字';a.onclick=()=>copyAll(p,a);
     d.disabled=!n;d.title=n?`下載 ${n} 張照片`:'還沒有照片可以下載';d.onclick=()=>dlPhotos(p,d);
     bx.append(a,d);if(canW)bx.append(btn(hasP(p)?'編輯':'＋ 填寫',()=>openP(p)));hd.append(bx)}
@@ -684,7 +685,7 @@ function renderDw(){
     a.append(no,el('span','sp'),go);w.append(tx,a,el('p','dnote','網站沒有密碼，誰按「我是…」都能寫，請只寫自己的記事本'));fit(tx);
   }else{
     const b=el('button','lnk',`我是${n}，我要寫`);b.type='button';b.onclick=()=>{meSet(k);renderDw();renderDl();$('dtx').focus()};
-    w.append(el('p','dnote',`只有${n}本人在這裡寫，其他人看就好（網站沒有密碼，靠大家自律）`),b);
+    w.append(b);
   }
 }
 function renderDl(){
