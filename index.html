@@ -231,6 +231,21 @@ footer{padding-block:56px 40px;font-size:12px;color:var(--sub)}
 .gal .more{position:relative}
 .gal .more span{position:absolute;inset:0;display:grid;place-items:center;background:rgb(0 0 0/.5);color:#fff;font-size:18px;font-weight:600}
 #ofw .lab{color:var(--fg);font-weight:600}
+/* AD島連結（11/29）：一列一個，整列可點開新分頁，右邊箭頭；編輯視窗一列＝標題＋網址 */
+.lks{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.lk{display:flex;align-items:center;gap:12px;min-height:48px;padding:9px 14px;color:var(--fg);text-decoration:none}
+.lk+.lk{border-top:1px solid var(--line)}
+.lk:hover{background:var(--soft)}
+.lk:focus-visible{outline:2px solid var(--fg);outline-offset:-2px}
+.lkt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.lkt b{font-size:14px;font-weight:500;line-height:1.45;overflow-wrap:anywhere}
+.lkt small{font-size:12px;line-height:1.4;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lk svg{width:16px;height:16px;flex:none;color:var(--sub);transition:transform .15s,color .15s}
+.lk:hover svg{color:var(--fg);transform:translate(2px,-2px)}
+#lks .lkr{grid-template-columns:150px 1fr 28px}
+#lks+.btn{margin-bottom:4px}
+@media (max-width:520px){#lks .lkr{grid-template-columns:1fr 28px;row-gap:6px;padding-bottom:10px;border-bottom:1px solid var(--line)}#lks .lkr input+input{grid-column:1;grid-row:2}#lks .lkr .x{grid-column:2;grid-row:1/3;align-self:center}}
+@media (prefers-reduced-motion:reduce){.lk svg{transition:none}.lk:hover svg{transform:none}}
 /* 看大圖下方的預覽小圖列（AD島） */
 #lb.hs{padding-bottom:max(140px,calc(env(safe-area-inset-bottom,0px) + 128px))}
 #lb.hs #lbc{bottom:calc(max(14px,env(safe-area-inset-bottom,0px)) + 76px)}
@@ -264,7 +279,7 @@ footer{padding-block:56px 40px;font-size:12px;color:var(--sub)}
 <h3 id="mt">編輯成員</h3>
 <div class="f3" id="base"><label>姓名<input id="fn" autocomplete="off"></label><label>暱稱<input id="fk" autocomplete="off"></label><label>生日<input id="fb" placeholder="1994/6/23 或 ?/8/11" autocomplete="off"></label><label>分類<select id="fg"></select></label></div>
 <div id="phw"><div class="lab" id="phl">照片（最多 10 張，按右上 × 移除）</div><div class="phs" id="phs"></div></div>
-<div id="ofw" hidden><div class="lab">環境（不限張數，按右上 × 移除）</div><div class="phs" id="ephs"></div><div class="lab">風格（不限張數，按右上 × 移除）</div><div class="phs" id="sphs"></div></div>
+<div id="ofw" hidden><div class="lab">環境（不限張數，按右上 × 移除）</div><div class="phs" id="ephs"></div><div class="lab">風格（不限張數，按右上 × 移除）</div><div class="phs" id="sphs"></div><div class="lab">連結（標題＋網址，標題可不填，按 × 移除）</div><div id="lks"></div><button class="btn sm" id="addL" type="button">＋ 新增連結</button></div>
 <div class="lab" id="rl">喜好（沒填內容的項目不會存）</div>
 <div id="rows"></div>
 <button class="btn sm" id="addR" type="button">＋ 新增一項</button>
@@ -301,7 +316,7 @@ let sel=null;/* 目前篩選的區塊：null＝全部，否則是區塊代號 */
 /* 照片上限：個人 10、楓之谷角色 5；AD島的「環境」「風格」不限張數 */
 const MAXPH=10,MAXMP=5;
 /* AD島：office {env:[{i}], sty:[{i}]} 只存照片編號；小圖另外存在 ot/<編號>，畫面上看得到的才去讀（張數再多，開頁也只讀兩行） */
-const OSETS=[['env','環境'],['sty','風格']],OLAB=Object.fromEntries(OSETS);let office={env:[],sty:[]},offGals=[];
+const OSETS=[['env','環境'],['sty','風格']],OLAB=Object.fromEntries(OSETS);let office={env:[],sty:[],lk:[]},offGals=[];
 const okImg=u=>typeof u==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(u);
 const phOf=p=>(Array.isArray(p.ph)?p.ph:[]).filter(x=>x&&x.i&&okImg(x.t));
 /* 楓之谷角色：圖存 mp（格式同 ph），職業存 mj:[{j 職業, r 適合原因}] */
@@ -398,13 +413,18 @@ function render(){
   $('stat').textContent=n?`共 ${n} 位生存者 · 已收到喜好 ${has} 位 · 尚未收到 ${n-has} 位`:'還沒有成員';
   const G=$('cards'),N=$('gnav');G.replaceChildren();N.replaceChildren(chip(null,'All'));
   /* AD島：辦公室照片集，分「環境」「風格」兩區，固定在所有島最上面，不算成員；名稱可在島名編輯改（存 meta/groups.office） */
-  {const tot=office.env.length+office.sty.length,sec=el('section','grp'),sh=el('div','sh'),h=el('h2',null,offName),bl=tot?'編輯照片':'＋ 加照片';
+  {const tot=office.env.length+office.sty.length,sec=el('section','grp'),sh=el('div','sh'),h=el('h2',null,offName),bl=(tot||office.lk.length)?'編輯':'＋ 新增';
     sec.id='gad';sec.dataset.k='o';h.append(el('span','cnt',tot+' 張'));sh.append(h);
     if(canW)sh.append(btn(bl,openO));sec.append(sh);offGals=[];
     OSETS.forEach(([k,lab])=>{const b=el('div','osub'),hh=el('h4','osh',lab),L=office[k];hh.append(el('span','cnt',L.length+' 張'));b.append(hh);
       if(L.length){const g=el('div','gal');offGals.push([g,k]);b.append(g)}
       else b.append(el('p','empty',`還沒有${lab}照片`+(canW?`，按右上「${bl}」`:'')));
       sec.append(b)});
+    /* 第三區「連結」（11/29）：標題＋網址＋箭頭，整列點了開新分頁 */
+    {const b=el('div','osub'),hh=el('h4','osh','連結'),L=office.lk;hh.append(el('span','cnt',L.length+' 個'));b.append(hh);
+      if(L.length){const u=el('div','lks');L.forEach(x=>u.append(lkA(x)));b.append(u)}
+      else b.append(el('p','empty','還沒有連結'+(canW?`，按右上「${bl}」`:'')));
+      sec.append(b)}
     G.append(sec);N.append(chip('o',offName,tot));}
   if(!n){G.append(el('p','msg',canW?'還沒有成員，按右上「＋ 新增成員」開始填':'還沒有成員'));gEdit(N);applySel();return}
   const L=[...groups];people.forEach(p=>{if(p.g&&!L.includes(p.g))L.push(p.g)});
@@ -417,6 +437,15 @@ function render(){
     N.append(chip('g:'+g,g,list.length));
   });
   gEdit(N);applySel();
+}
+/* AD島連結：只接受 http(s) 網址（擋掉 javascript: 這類），顯示時標題下面小字放網址（去掉 https://、www.） */
+const okU=u=>typeof u==='string'&&u.length<=1000&&/^https?:\/\/\S+$/i.test(u);
+const ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>';
+function lkHost(u){try{const x=new URL(u);let p=x.pathname==='/'?'':x.pathname;try{p=decodeURI(p)}catch(e){}return(x.host.replace(/^www\./,'')+p+x.search).replace(/\/$/,'')}catch(e){return u}}
+function lkA(x){
+  const a=el('a','lk'),t=el('span','lkt'),h=lkHost(x.u);a.href=x.u;a.target='_blank';a.rel='noopener noreferrer';a.title=x.u;
+  t.append(el('b',null,x.n||h));if(x.n)t.append(el('small',null,h));a.append(t);a.insertAdjacentHTML('beforeend',ARR);
+  a.setAttribute('aria-label',(x.n||h)+'（開新分頁）');return a;
 }
 /* 篩選按鈕：key＝null 是 All；按已選的那顆＝取消回到 All */
 function chip(key,label,count){
@@ -521,6 +550,14 @@ function addRow(k='',v=''){
   x.type='button';x.setAttribute('aria-label','移除這一項');x.onclick=()=>r.remove();b.oninput=()=>fit(b);
   r.append(a,b,x);$('rows').append(r);fit(b);
 }
+/* AD島連結：一列＝標題＋網址 */
+function addLk(n='',u=''){
+  const r=el('div','row lkr'),a=el('input'),b=el('input'),x=el('button','x','×');
+  a.value=n;a.maxLength=60;a.placeholder='標題';a.setAttribute('aria-label','連結標題');
+  b.value=u;b.maxLength=1000;b.type='url';b.inputMode='url';b.placeholder='https://…';b.autocomplete='off';b.setAttribute('autocapitalize','off');b.spellcheck=false;b.setAttribute('aria-label','連結網址');
+  x.type='button';x.setAttribute('aria-label','移除這個連結');x.onclick=()=>r.remove();
+  r.append(a,b,x);$('lks').append(r);return r;
+}
 /* 楓之谷職業：一組＝職業＋適合原因，按「＋ 新增職業」再多一組 */
 function addJob(j='',rs=''){
   const r=el('div','row'),a=el('input'),b=el('textarea'),x=el('button','x','×');
@@ -563,7 +600,8 @@ function openP(p){
   renderPhs('a');renderPhs('m');openBox();
 }
 function openO(){
-  mode='o';cur=null;$('mt').textContent=offName+' 照片';show('o');$('rows').replaceChildren();
+  mode='o';cur=null;$('mt').textContent='編輯'+offName;show('o');$('rows').replaceChildren();
+  $('lks').replaceChildren();office.lk.forEach(x=>addLk(x.n,x.u));
   PS.a.list=[];PS.a.del=[];PS.m.list=[];PS.m.del=[];
   PS.e.list=office.env.map(x=>({...x}));PS.e.del=[];PS.s.list=office.sty.map(x=>({...x}));PS.s.del=[];
   renderPhs('e');renderPhs('s');openBox();
@@ -591,6 +629,7 @@ document.addEventListener('keydown',e=>{
 $('addR').onclick=()=>addRow();
 $('addJ').onclick=()=>addJob().querySelector('input').focus();
 $('addG').onclick=()=>addGRow('',null).querySelector('input').focus();
+$('addL').onclick=()=>addLk().querySelector('input').focus();
 /* 島按鈕捲出畫面（被上方標題列蓋住）就出現 TOP */
 {const b=$('top'),f=()=>b.classList.toggle('on',scrollY>0&&$('gnav').getBoundingClientRect().bottom<60);addEventListener('scroll',f,{passive:true});addEventListener('resize',f);f();
   b.onclick=()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
@@ -632,11 +671,20 @@ $('save').onclick=async()=>{
     S.disabled=true;
     try{await uploadNew(id,['a','m'])}catch(e){return fail('照片沒上傳成功（'+(e?.code||'錯誤')+'），請再按一次儲存')}
   }else if(mode==='o'){
+    /* 連結：兩格都空的列不存；有標題沒網址要補；沒寫 https:// 自動補上 */
+    const lk=[];
+    for(const r of $('lks').children){const [a,b]=r.querySelectorAll('input'),n=a.value.trim();let u=b.value.trim();
+      if(!n&&!u)continue;
+      if(!u){b.focus();return fail(`「${n}」還沒填網址`)}
+      if(!/^[a-z][a-z0-9+.\-]*:/i.test(u))u='https://'+u;
+      let ok=okU(u);if(ok)try{new URL(u)}catch(e){ok=false}
+      if(!ok){b.focus();return fail(`網址看起來不對：${u.slice(0,60)}（要像 https://example.com）`)}
+      lk.push(n?{n,u}:{u})}
     S.disabled=true;
     try{await uploadNew('office',['e','s'])}catch(e){return fail('照片沒上傳成功（'+(e?.code||'錯誤')+'），請再按一次儲存')}
     /* 名單、刪掉的照片（大圖＋小圖）、舊格式搬過來的小圖，一次寫完 */
-    const env=PS.e.list.map(x=>({i:x.i})),sty=PS.s.list.map(x=>({i:x.i})),o={};if(env.length)o.env=env;if(sty.length)o.sty=sty;
-    const upd={office:(env.length||sty.length)?o:null};
+    const env=PS.e.list.map(x=>({i:x.i})),sty=PS.s.list.map(x=>({i:x.i})),o={};if(env.length)o.env=env;if(sty.length)o.sty=sty;if(lk.length)o.lk=lk;
+    const upd={office:Object.keys(o).length?o:null};
     [...PS.e.list,...PS.s.list].forEach(x=>{if(x.lg)upd['ot/'+x.i]=x.t});
     [...PS.e.del,...PS.s.del].forEach(k=>{upd['photos/'+k]=null;upd['ot/'+k]=null});
     S.textContent='儲存中…';
@@ -781,9 +829,10 @@ function fbAdapter(root){
   /* AD島名單；舊格式（ph 帶小圖）先當成「環境」顯示，第一次存檔就搬成新格式 */
   const arr=a=>Array.isArray(a)?a:(a&&typeof a==='object'?Object.values(a):[]);
   const ids=a=>arr(a).filter(x=>x&&typeof x.i==='string'&&x.i).map(x=>({i:x.i}));
+const lks=a=>arr(a).filter(x=>x&&okU(x.u)).map(x=>({n:typeof x.n==='string'?x.n.slice(0,60):'',u:x.u}));
   db.doc('office').onSnapshot(s=>{const v=(s.exists&&s.data())||{};let env=ids(v.env);
     if(!v.env&&v.ph)env=arr(v.ph).filter(x=>x&&x.i&&okImg(x.t)).map(x=>{thumbC.set(x.i,Promise.resolve(x.t));return{i:x.i,t:x.t,lg:true}});
-    office={env,sty:ids(v.sty)};render()},()=>{});
+    office={env,sty:ids(v.sty),lk:lks(v.lk)};render()},()=>{});
   db.doc('diary').onSnapshot(s=>{diary=(s.exists&&s.data())||{};syncAvs();
     if(dvWho){if(dvEdit&&!ents(dvWho).some(x=>x.id===dvEdit.id))dvEdit=null;if(!(dvEdit&&$('dlist').contains(document.activeElement)))renderDl()}},()=>{});
 })();
