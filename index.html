@@ -207,6 +207,10 @@ footer{padding-block:56px 40px;font-size:12px;color:var(--sub)}
 .dmeta{display:flex;align-items:center;gap:8px;min-height:26px;font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
 .dmeta .sp{flex:1}
 .dtxt{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:2px}
+.drow{display:flex;align-items:flex-start;gap:8px}
+.drow .dtxt{flex:1;min-width:0;margin:0;padding-top:1px}
+.dic{flex:none;display:flex;gap:2px}
+.dflag{display:block;margin-top:2px;font-size:12px;color:var(--sub)}
 .dbt{height:26px;min-width:26px;padding:0 5px;border:0;border-radius:6px;background:none;color:var(--sub);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:12px}
 .dbt:hover{background:var(--soft);color:var(--fg)}
 .dbt svg{width:15px;height:15px;flex:none}
@@ -692,21 +696,22 @@ function renderDl(){
   const L=ents(dvWho),box=$('dlist'),mine=meGet()===dvWho;box.replaceChildren();
   if(!L.length){box.append(el('p','empty dempty',`${WN[dvWho]}還沒寫任何東西`));return}
   L.forEach(x=>{
-    const a=el('article','de'),m=el('div','dmeta'),ed=mine&&dvEdit&&dvEdit.id===x.id;
-    m.append(el('time',null,fmtD(+x.at||0)));if(x.e)m.append(el('span',null,'已修改'));
+    /* 11/29 使用者要求：不顯示填寫時間（資料仍存 at，用來排新到舊）；文字和修改／刪除鈕同一列 */
+    const a=el('article','de'),m=el('div','drow'),ed=mine&&dvEdit&&dvEdit.id===x.id;
+    if(!ed)m.append(el('p','dtxt',x.t));
     if(mine&&!ed){
       const e1=el('button','dbt'),d1=el('button','dbt'),armed=dvArm===x.id;e1.type=d1.type='button';
       e1.innerHTML=PEN;e1.title='修改';e1.setAttribute('aria-label','修改這則');e1.onclick=()=>{dvEdit={id:x.id,t:x.t};dvArm=null;renderDl();box.querySelector('textarea')?.focus()};
       d1.innerHTML=TRASH+(armed?'<span>再按一次刪除</span>':'');d1.classList.toggle('arm',armed);d1.title=armed?'再按一次就刪除':'刪除';d1.setAttribute('aria-label',armed?'再按一次就刪除這則':'刪除這則');d1.onclick=()=>delDv(x.id,d1);
-      m.append(el('span','sp'),e1,d1);
+      const ic=el('div','dic');ic.append(e1,d1);m.append(ic);
     }
-    a.append(m);
+    if(!ed){a.append(m);if(x.e)a.append(el('span','dflag','已修改'))}
     if(ed){
       const tx=el('textarea'),act=el('div','act'),c=el('button','btn sm','取消'),s=el('button','btn sm pri','儲存');
       tx.value=dvEdit.t;tx.maxLength=DMAX;tx.setAttribute('aria-label','修改內容');tx.oninput=()=>{dvEdit.t=tx.value;fit(tx)};
       c.type=s.type='button';c.onclick=()=>{dvEdit=null;renderDl()};s.onclick=()=>saveDv(x,s);
       act.append(el('span','sp'),c,s);a.append(tx,act);requestAnimationFrame(()=>fit(tx));
-    }else a.append(el('p','dtxt',x.t));
+    }
     box.append(a);
   });
 }
