@@ -195,7 +195,13 @@ footer{padding-block:56px 40px;font-size:12px;color:var(--sub)}
 @keyframes bdot{0%,60%,100%{opacity:.3}30%{opacity:1}}
 @keyframes bob{0%,100%{transform:none}50%{transform:translateY(-1.5px)}}
 /* 記事本視窗 */
-.dmod{max-width:520px}
+.dmod{max-width:520px;scroll-padding-top:76px}
+.dmod .dh{position:sticky;top:-20px;z-index:2;background:var(--bg);padding:20px 0 14px;margin-top:-20px;margin-bottom:0}
+.dpreview{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.dmore[hidden]{display:none}
+.dmore{display:block;border:0;background:none;color:var(--sub);font:inherit;font-size:12px;padding:4px 0 0;cursor:pointer}
+.dmore:hover,.dmore:focus-visible{color:var(--fg);text-decoration:underline}
+.dbody{flex:1;min-width:0}
 .dh{display:flex;align-items:center;gap:12px;margin-bottom:14px}
 #dimg{width:46px;height:46px;border-radius:50%;flex:none;box-shadow:0 0 0 1px rgb(0 0 0/.07)}
 .dht{flex:1;min-width:0}
@@ -722,7 +728,8 @@ function syncAvs(){[...$('avs').children].forEach(b=>{const k=b.dataset.w,c=ents
   b.title=WN[k]+'的記事本';b.setAttribute('aria-label',WN[k]+'的記事本'+(c?`（${c} 則）`:'（還沒寫）'));
   if(c&&!s){const x=el('span','bub');x.innerHTML=BUB;b.append(x)}else if(!c&&s)s.remove()})}
 syncAvs();
-function openDv(k){dvWho=k;dvEdit=null;dvArm=null;$('dimg').src=AV[k];$('dt').textContent=WN[k]+'的記事本';$('dv').hidden=false;syncLock();renderDw();renderDl();$('dv').querySelector('.modal').scrollTop=0;$('dx').focus()}
+const dvExpanded=new Set();
+function openDv(k){dvExpanded.clear();dvWho=k;dvEdit=null;dvArm=null;$('dimg').src=AV[k];$('dt').textContent=WN[k]+'的記事本';$('dv').hidden=false;syncLock();renderDw();renderDl();$('dv').querySelector('.modal').scrollTop=0;$('dx').focus()}
 function closeDv(){$('dv').hidden=true;dvWho=null;dvEdit=null;dvArm=null;syncLock()}
 $('dx').onclick=closeDv;
 /* 點背景：有打字（新的一則或修改中）就不關，免得誤點 */
@@ -746,7 +753,13 @@ function renderDl(){
   L.forEach(x=>{
     /* 11/29 使用者要求：不顯示填寫時間（資料仍存 at，用來排新到舊）；文字和修改／刪除鈕同一列 */
     const a=el('article','de'),m=el('div','drow'),ed=mine&&dvEdit&&dvEdit.id===x.id;
-    if(!ed)m.append(el('p','dtxt',x.t));
+    if(!ed){
+      const body=el('div','dbody'),p=el('p','dtxt',x.t),more=el('button','dmore','...more');
+      more.type='button';body.append(p,more);m.append(body);
+      const apply=()=>{const expanded=dvExpanded.has(x.id);p.classList.toggle('dpreview',!expanded);more.textContent=expanded?'收合':'...more';more.setAttribute('aria-expanded',String(expanded));more.hidden=!expanded&&p.scrollHeight<=p.clientHeight+1};
+      more.onclick=()=>{if(dvExpanded.has(x.id))dvExpanded.delete(x.id);else dvExpanded.add(x.id);apply()};
+      more.hidden=true;requestAnimationFrame(apply);
+    }
     if(mine&&!ed){
       const e1=el('button','dbt'),d1=el('button','dbt'),armed=dvArm===x.id;e1.type=d1.type='button';
       e1.innerHTML=PEN;e1.title='修改';e1.setAttribute('aria-label','修改這則');e1.onclick=()=>{dvEdit={id:x.id,t:x.t};dvArm=null;renderDl();box.querySelector('textarea')?.focus()};
