@@ -755,13 +755,19 @@ const meSet=v=>{try{v?localStorage.setItem('adholic-me',v):localStorage.removeIt
 const ents=w=>{const o=diary&&diary[w];return o&&typeof o==='object'?Object.keys(o).map(id=>({id,...o[id]})).filter(x=>typeof x.t==='string'&&x.t).sort((a,b)=>(+b.at||0)-(+a.at||0)):[]};
 const fmtD=ms=>{const p={};new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(ms)).forEach(x=>p[x.type]=x.value);return`${p.year}/${+p.month}/${+p.day} ${p.hour}:${p.minute}`};
 WHO.forEach(([k,n])=>{const b=el('button','av'),im=el('img');b.type='button';b.dataset.w=k;im.src=AV[k];im.alt='';b.append(im);b.onclick=()=>openDv(k);$('avs').append(b)});
-/* 有任何一則就一直掛著「…」對話框 */
-function syncAvs(){[...$('avs').children].forEach(b=>{const k=b.dataset.w,c=ents(k).length,s=b.querySelector('.bub');
-  b.title=WN[k]+'的記事本';b.setAttribute('aria-label',WN[k]+'的記事本'+(c?`（${c} 則）`:'（還沒寫）'));
-  if(c&&!s){const x=el('span','bub');x.innerHTML=BUB;b.append(x)}else if(!c&&s)s.remove()})}
+/* 「…」對話框＝有沒看過的留言（11/30 使用者要求）：點開記事本就記住當下每一則的 id（localStorage adholic-seen，
+   每台裝置、每個瀏覽器各自記），之後只有出現新的一則才再掛；改舊留言、刪留言都不算新的。用 id 不用時間，避免別人電腦時鐘不準。
+   讀不到 localStorage（無痕模式擋掉等）就照舊：有任何一則就掛 */
+const SEEN='adholic-seen';
+const seenGet=()=>{try{const v=JSON.parse(localStorage.getItem(SEEN)||'{}');return v&&typeof v==='object'?v:{}}catch(e){return null}};
+const markSeen=k=>{try{const v=seenGet()||{};v[k]=ents(k).map(x=>x.id);localStorage.setItem(SEEN,JSON.stringify(v))}catch(e){}};
+const hasNew=k=>{const L=ents(k);if(!L.length)return false;const v=seenGet();if(!v)return true;const s=new Set(Array.isArray(v[k])?v[k]:[]);return L.some(x=>!s.has(x.id))};
+function syncAvs(){[...$('avs').children].forEach(b=>{const k=b.dataset.w,c=ents(k).length,nw=hasNew(k),s=b.querySelector('.bub');
+  b.title=WN[k]+'的記事本';b.setAttribute('aria-label',WN[k]+'的記事本'+(c?`（${c} 則${nw?'，有新留言':''}）`:'（還沒寫）'));
+  if(nw&&!s){const x=el('span','bub');x.innerHTML=BUB;b.append(x)}else if(!nw&&s)s.remove()})}
 syncAvs();
 const dvExpanded=new Set();
-function openDv(k){dvExpanded.clear();dvWho=k;dvEdit=null;dvArm=null;$('dimg').src=AV[k];$('dt').textContent=WN[k]+'的記事本';$('dv').hidden=false;syncLock();renderDw();renderDl();$('dv').querySelector('.modal').scrollTop=0;$('dx').focus()}
+function openDv(k){dvExpanded.clear();dvWho=k;markSeen(k);syncAvs();dvEdit=null;dvArm=null;$('dimg').src=AV[k];$('dt').textContent=WN[k]+'的記事本';$('dv').hidden=false;syncLock();renderDw();renderDl();$('dv').querySelector('.modal').scrollTop=0;$('dx').focus()}
 function closeDv(){$('dv').hidden=true;dvWho=null;dvEdit=null;dvArm=null;syncLock()}
 $('dx').onclick=closeDv;
 /* 點背景：有打字（新的一則或修改中）就不關，免得誤點 */
@@ -877,7 +883,7 @@ function fbAdapter(root){
   db.doc('office').onSnapshot(s=>{const v=(s.exists&&s.data())||{};let env=ids(v.env);
     if(!v.env&&v.ph)env=arr(v.ph).filter(x=>x&&x.i&&okImg(x.t)).map(x=>{thumbC.set(x.i,Promise.resolve(x.t));return{i:x.i,t:x.t,lg:true}});
     office={env,sty:ids(v.sty),lk:lkArr(v.lk)};render()},()=>{});
-  db.doc('diary').onSnapshot(s=>{diary=(s.exists&&s.data())||{};syncAvs();
+  db.doc('diary').onSnapshot(s=>{diary=(s.exists&&s.data())||{};if(dvWho)markSeen(dvWho);syncAvs();
     if(dvWho){if(dvEdit&&!ents(dvWho).some(x=>x.id===dvEdit.id))dvEdit=null;if(!(dvEdit&&$('dlist').contains(document.activeElement)))renderDl()}},()=>{});
 })();
 </script>
