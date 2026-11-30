@@ -152,6 +152,12 @@ footer{padding-block:56px 40px;font-size:12px;color:var(--sub)}
 #mjw .lab{color:var(--fg);font-weight:600}
 #mjw .lab+.lab,#mjs+.btn{margin-top:0}
 #mjw .phs+.lab{font-weight:400;color:var(--sub)}
+/* 年代代表音樂（11/30）：卡片上一列一首、整列點了開新分頁（樣式同 AD島連結）；編輯視窗一列＝標題＋連結 */
+.mu{border-top:1px solid var(--line);padding:10px 0 12px;margin-top:2px}
+.mu .lk{min-height:44px;padding:8px 12px}
+.mue{font-size:14px;padding:2px 0 0}
+#muw{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+#muw .lab{color:var(--fg);font-weight:600}
 .grow{display:grid;grid-template-columns:1fr 72px 28px;gap:8px;margin-bottom:8px;align-items:center}
 .gcnt{font-size:12px;color:var(--sub);white-space:nowrap}
 .x:disabled{opacity:.3;cursor:not-allowed}
@@ -254,9 +260,9 @@ footer{padding-block:56px 40px;font-size:12px;color:var(--sub)}
 .lkt small{font-size:12px;line-height:1.4;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lk svg{width:16px;height:16px;flex:none;color:var(--sub);transition:transform .15s,color .15s}
 .lk:hover svg{color:var(--fg);transform:translate(2px,-2px)}
-#lks .lkr{grid-template-columns:150px 1fr 28px}
-#lks+.btn{margin-bottom:4px}
-@media (max-width:520px){#lks .lkr{grid-template-columns:1fr 28px;row-gap:6px;padding-bottom:10px;border-bottom:1px solid var(--line)}#lks .lkr input+input{grid-column:1;grid-row:2}#lks .lkr .x{grid-column:2;grid-row:1/3;align-self:center}}
+:is(#lks,#mus) .lkr{grid-template-columns:150px 1fr 28px}
+:is(#lks,#mus)+.btn{margin-bottom:4px}
+@media (max-width:520px){:is(#lks,#mus) .lkr{grid-template-columns:1fr 28px;row-gap:6px;padding-bottom:10px;border-bottom:1px solid var(--line)}:is(#lks,#mus) .lkr input+input{grid-column:1;grid-row:2}:is(#lks,#mus) .lkr .x{grid-column:2;grid-row:1/3;align-self:center}}
 @media (prefers-reduced-motion:reduce){.lk svg{transition:none}.lk:hover svg{transform:none}}
 /* 看大圖下方的預覽小圖列（AD島） */
 #lb.hs{padding-bottom:max(140px,calc(env(safe-area-inset-bottom,0px) + 128px))}
@@ -296,6 +302,7 @@ footer{padding-block:56px 40px;font-size:12px;color:var(--sub)}
 <div id="rows"></div>
 <button class="btn sm" id="addR" type="button">＋ 新增一項</button>
 <div id="mjw"><div class="lab mjl">楓之谷角色（圖片最多 5 張，按右上 × 移除）</div><div class="phs" id="mps"></div><div class="lab">職業與適合原因（兩格都空白的那組不會存）</div><div id="mjs"></div><button class="btn sm" id="addJ" type="button">＋ 再加一組職業</button></div>
+<div id="muw"><div class="lab">年代代表音樂（標題＋連結，標題可不填，按 × 移除）</div><div id="mus"></div><button class="btn sm" id="addM" type="button">＋ 再加一首</button></div>
 <div id="gw" hidden><div class="lab">島名稱（有成員的島不能刪；改名後，那座島的成員分類會一起改）</div><div id="gls"></div><button class="btn sm" id="addG" type="button">＋ 新增島</button></div>
 <datalist id="dl"><option value="喜歡的食物"><option value="喜歡的穿搭"><option value="遊戲"><option value="喜歡的節目"><option value="其他情報"><option value="不吃"><option value="喜歡的國家"><option value="書"><option value="運動"><option value="音樂"><option value="電影"></datalist>
 </div><div class="edit-footer"><p class="err" id="err"></p>
@@ -333,6 +340,8 @@ const okImg=u=>typeof u==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(
 const phOf=p=>(Array.isArray(p.ph)?p.ph:[]).filter(x=>x&&x.i&&okImg(x.t));
 /* 楓之谷角色：圖存 mp（格式同 ph），職業存 mj:[{j 職業, r 適合原因}] */
 const mjOf=p=>(Array.isArray(p.mj)?p.mj:[]).filter(x=>x&&(x.j||x.r)).map(x=>({j:x.j||'',r:x.r||''}));
+/* 年代代表音樂（11/30）：存 mu:[{n 標題（可不填）, u 網址}]，跟 AD島連結同一套規則，只顯示 http(s) 網址 */
+const muOf=p=>lkArr(p.mu);
 /* 編輯視窗的照片組：a＝個人照片、m＝楓之谷角色圖、e／s＝AD島的環境／風格 */
 const PS={a:{el:'phs',list:[],del:[],max:MAXPH,ts:160},m:{el:'mps',list:[],del:[],max:MAXMP,ts:160},
   e:{el:'ephs',list:[],del:[],max:Infinity,ts:280},s:{el:'sphs',list:[],del:[],max:Infinity,ts:280}};
@@ -346,7 +355,7 @@ function writeClip(s,done){
   try{navigator.clipboard.writeText(s).then(done,fb)}catch(e){fb()}
 }
 function copy(s,b){writeClip(s,()=>{b.classList.add('ok');b.innerHTML=CK;toast('已複製');setTimeout(()=>{b.classList.remove('ok');b.innerHTML=IC},1200)})}
-/* 複製文字：整張卡的文字（姓名、暱稱、生日、分類、喜好、楓之谷職業）；沒填的欄位整行不複製（11/29 使用者要求，原本寫「—」） */
+/* 複製文字：整張卡的文字（姓名、暱稱、生日、分類、喜好、楓之谷職業、年代代表音樂）；沒填的欄位整行不複製（11/29 使用者要求，原本寫「—」） */
 function cardText(p){
   const L=[p.n||''];
   if(p.k)L.push('暱稱：'+p.k);
@@ -355,6 +364,7 @@ function cardText(p){
   if(has(p.g))L.push('分類：'+p.g);
   withStd(p.p).forEach(x=>{if(has(x.v))L.push((x.k||'其他')+'：'+x.v)});
   mjOf(p).forEach(x=>{if(has(x.j))L.push('楓之谷職業：'+x.j);if(has(x.r))L.push('適合原因：'+x.r)});
+  muOf(p).forEach(x=>L.push('年代代表音樂：'+(has(x.n)?x.n+' ':'')+x.u));
   return L.join('\n');
 }
 function copyAll(p,b){writeClip(cardText(p),()=>{b.classList.add('ok');b.textContent='已複製';toast(`已複製 ${p.n||''} 的資料`);setTimeout(()=>{b.classList.remove('ok');b.textContent='複製文字'},1400)})}
@@ -417,6 +427,11 @@ function card(p){
   const mt=el('table','kv'),mb=el('tbody');
   (mj.length?mj:[{j:'',r:''}]).forEach((x,i)=>{const r1=row(el('th',null,'職業'),cell(x.j?C(x.j):dash()));if(i)r1.className='gap';mb.append(r1,row(el('th',null,'適合原因'),cell(x.r?C(x.r):dash())))});
   mt.append(mb);m.append(mt);c.append(m);
+  /* 年代代表音樂（11/30）：專屬欄位，沒填也顯示；一列一首，整列點了開新分頁 */
+  {const mu=muOf(p),w=el('div','mu');w.append(el('div','mph','年代代表音樂'));
+    if(mu.length){const u=el('div','lks');mu.forEach(x=>u.append(lkA(x)));w.append(u)}
+    else{const d=el('div','mue');d.append(dash());w.append(d)}
+    c.append(w)}
   return c;
 }
 function render(){
@@ -452,6 +467,8 @@ function render(){
 }
 /* AD島連結：只接受 http(s) 網址（擋掉 javascript: 這類），顯示時標題下面小字放網址（去掉 https://、www.） */
 const okU=u=>typeof u==='string'&&u.length<=1000&&/^https?:\/\/\S+$/i.test(u);
+/* 讀出「標題＋網址」清單（AD島連結、年代代表音樂共用）：不是 http(s) 的整筆略過 */
+const lkArr=a=>(Array.isArray(a)?a:(a&&typeof a==='object'?Object.values(a):[])).filter(x=>x&&okU(x.u)).map(x=>({n:typeof x.n==='string'?x.n.slice(0,60):'',u:x.u}));
 const ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>';
 function lkHost(u){try{const x=new URL(u);let p=x.pathname==='/'?'':x.pathname;try{p=decodeURI(p)}catch(e){}return(x.host.replace(/^www\./,'')+p+x.search).replace(/\/$/,'')}catch(e){return u}}
 function lkA(x){
@@ -562,13 +579,26 @@ function addRow(k='',v=''){
   x.type='button';x.setAttribute('aria-label','移除這一項');x.onclick=()=>r.remove();b.oninput=()=>fit(b);
   r.append(a,b,x);$('rows').append(r);fit(b);
 }
-/* AD島連結：一列＝標題＋網址 */
-function addLk(n='',u=''){
-  const r=el('div','row lkr'),a=el('input'),b=el('input'),x=el('button','x','×');
-  a.value=n;a.maxLength=60;a.placeholder='標題';a.setAttribute('aria-label','連結標題');
-  b.value=u;b.maxLength=1000;b.type='url';b.inputMode='url';b.placeholder='https://…';b.autocomplete='off';b.setAttribute('autocapitalize','off');b.spellcheck=false;b.setAttribute('aria-label','連結網址');
-  x.type='button';x.setAttribute('aria-label','移除這個連結');x.onclick=()=>r.remove();
-  r.append(a,b,x);$('lks').append(r);return r;
+/* 一列＝標題＋網址；box＝'lks'（AD島連結）或 'mus'（年代代表音樂） */
+function addLk(n='',u='',box='lks'){
+  const r=el('div','row lkr'),a=el('input'),b=el('input'),x=el('button','x','×'),M=box==='mus';
+  a.value=n;a.maxLength=60;a.placeholder='標題';a.setAttribute('aria-label',M?'音樂標題':'連結標題');
+  b.value=u;b.maxLength=1000;b.type='url';b.inputMode='url';b.placeholder='https://…';b.autocomplete='off';b.setAttribute('autocapitalize','off');b.spellcheck=false;b.setAttribute('aria-label',M?'音樂連結':'連結網址');
+  x.type='button';x.setAttribute('aria-label',M?'移除這首':'移除這個連結');x.onclick=()=>r.remove();
+  r.append(a,b,x);$(box).append(r);return r;
+}
+/* 讀編輯視窗裡的「標題＋網址」列（AD島連結、年代代表音樂共用）：兩格都空的列不存；有標題沒網址要補；沒寫 https:// 自動補上。
+   回傳 {list}，或有錯時 {err 訊息, at 要聚焦的格子} */
+function readLk(box){
+  const list=[];
+  for(const r of $(box).children){const [a,b]=r.querySelectorAll('input'),n=a.value.trim();let u=b.value.trim();
+    if(!n&&!u)continue;
+    if(!u)return{err:`「${n}」還沒填網址`,at:b};
+    if(!/^[a-z][a-z0-9+.\-]*:/i.test(u))u='https://'+u;
+    let ok=okU(u);if(ok)try{new URL(u)}catch(e){ok=false}
+    if(!ok)return{err:`網址看起來不對：${u.slice(0,60)}（要像 https://example.com）`,at:b};
+    list.push(n?{n,u}:{u})}
+  return{list};
 }
 /* 楓之谷職業：一組＝職業＋適合原因，按「＋ 新增職業」再多一組 */
 function addJob(j='',rs=''){
@@ -591,7 +621,7 @@ function addGRow(name,orig){
 }
 const fit=t=>{t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'};
 function show(m){
-  $('base').hidden=$('rl').hidden=$('rows').hidden=$('addR').hidden=$('mjw').hidden=m!=='p';
+  $('base').hidden=$('rl').hidden=$('rows').hidden=$('addR').hidden=$('mjw').hidden=$('muw').hidden=m!=='p';
   $('phw').hidden=m!=='p';$('ofw').hidden=m!=='o';$('gw').hidden=m!=='g';$('del').hidden=!(m==='p'&&cur);
 }
 function setDel(){const d=$('del');d.classList.toggle('arm',delArm);d.innerHTML=TRASH+(delArm?'<span>再按一次刪除</span>':'');d.setAttribute('aria-label',delArm?'再按一次就刪除成員':'刪除成員');d.title=delArm?'再按一次就刪除':'刪除成員'}
@@ -607,6 +637,7 @@ function openP(p){
   $('fn').value=p?.n||'';$('fk').value=p?.k||'';$('fb').value=p?.b||'';fillG(p?.g||'');$('rows').replaceChildren();
   withStd(p?.p).forEach(x=>addRow(x.k,x.v));
   $('mjs').replaceChildren();const mj=p?mjOf(p):[];(mj.length?mj:[{j:'',r:''}]).forEach(x=>addJob(x.j,x.r));
+  $('mus').replaceChildren();const mu=p?muOf(p):[];(mu.length?mu:[{n:'',u:''}]).forEach(x=>addLk(x.n,x.u,'mus'));
   PS.a.list=(p?phOf(p):[]).map(x=>({i:x.i,t:x.t}));PS.a.del=[];
   PS.m.list=(p?phOf({ph:p.mp}):[]).map(x=>({i:x.i,t:x.t}));PS.m.del=[];
   renderPhs('a');renderPhs('m');openBox();
@@ -642,6 +673,7 @@ $('addR').onclick=()=>addRow();
 $('addJ').onclick=()=>addJob().querySelector('input').focus();
 $('addG').onclick=()=>addGRow('',null).querySelector('input').focus();
 $('addL').onclick=()=>addLk().querySelector('input').focus();
+$('addM').onclick=()=>addLk('','','mus').querySelector('input').focus();
 /* 島按鈕捲出畫面（被上方標題列蓋住）就出現 TOP */
 {const b=$('top'),f=()=>b.classList.toggle('on',scrollY>0&&$('gnav').getBoundingClientRect().bottom<60);addEventListener('scroll',f,{passive:true});addEventListener('resize',f);f();
   b.onclick=()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
@@ -679,19 +711,13 @@ $('save').onclick=async()=>{
     if(PS.a.list.length)body.ph=PS.a.list.map(x=>({i:x.i,t:x.t}));
     if(PS.m.list.length)body.mp=PS.m.list.map(x=>({i:x.i,t:x.t}));
     const mj=readMj();if(mj.length)body.mj=mj;
+    {const R=readLk('mus');if(R.err){R.at.focus();return fail(R.err)}if(R.list.length)body.mu=R.list}
     ref=db.doc('people/'+id);dels=[...PS.a.del,...PS.m.del];
     S.disabled=true;
     try{await uploadNew(id,['a','m'])}catch(e){return fail('照片沒上傳成功（'+(e?.code||'錯誤')+'），請再按一次儲存')}
   }else if(mode==='o'){
-    /* 連結：兩格都空的列不存；有標題沒網址要補；沒寫 https:// 自動補上 */
-    const lk=[];
-    for(const r of $('lks').children){const [a,b]=r.querySelectorAll('input'),n=a.value.trim();let u=b.value.trim();
-      if(!n&&!u)continue;
-      if(!u){b.focus();return fail(`「${n}」還沒填網址`)}
-      if(!/^[a-z][a-z0-9+.\-]*:/i.test(u))u='https://'+u;
-      let ok=okU(u);if(ok)try{new URL(u)}catch(e){ok=false}
-      if(!ok){b.focus();return fail(`網址看起來不對：${u.slice(0,60)}（要像 https://example.com）`)}
-      lk.push(n?{n,u}:{u})}
+    /* 連結：規則見 readLk（跟年代代表音樂共用） */
+    const R=readLk('lks');if(R.err){R.at.focus();return fail(R.err)}const lk=R.list;
     S.disabled=true;
     try{await uploadNew('office',['e','s'])}catch(e){return fail('照片沒上傳成功（'+(e?.code||'錯誤')+'），請再按一次儲存')}
     /* 名單、刪掉的照片（大圖＋小圖）、舊格式搬過來的小圖，一次寫完 */
@@ -848,10 +874,9 @@ function fbAdapter(root){
   /* AD島名單；舊格式（ph 帶小圖）先當成「環境」顯示，第一次存檔就搬成新格式 */
   const arr=a=>Array.isArray(a)?a:(a&&typeof a==='object'?Object.values(a):[]);
   const ids=a=>arr(a).filter(x=>x&&typeof x.i==='string'&&x.i).map(x=>({i:x.i}));
-const lks=a=>arr(a).filter(x=>x&&okU(x.u)).map(x=>({n:typeof x.n==='string'?x.n.slice(0,60):'',u:x.u}));
   db.doc('office').onSnapshot(s=>{const v=(s.exists&&s.data())||{};let env=ids(v.env);
     if(!v.env&&v.ph)env=arr(v.ph).filter(x=>x&&x.i&&okImg(x.t)).map(x=>{thumbC.set(x.i,Promise.resolve(x.t));return{i:x.i,t:x.t,lg:true}});
-    office={env,sty:ids(v.sty),lk:lks(v.lk)};render()},()=>{});
+    office={env,sty:ids(v.sty),lk:lkArr(v.lk)};render()},()=>{});
   db.doc('diary').onSnapshot(s=>{diary=(s.exists&&s.data())||{};syncAvs();
     if(dvWho){if(dvEdit&&!ents(dvWho).some(x=>x.id===dvEdit.id))dvEdit=null;if(!(dvEdit&&$('dlist').contains(document.activeElement)))renderDl()}},()=>{});
 })();
