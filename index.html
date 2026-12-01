@@ -255,6 +255,15 @@ footer{padding-block:56px 40px;font-size:12px;color:var(--sub)}
 .lk+.lk{border-top:1px solid var(--line)}
 .lk:hover{background:var(--soft)}
 .lk:focus-visible{outline:2px solid var(--fg);outline-offset:-2px}
+/* 連結超過五個時收合；格線動畫會隨內容與螢幕寬度自然調整高度 */
+.lkextra{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .28s ease,opacity .28s ease}
+.lkextra.open{grid-template-rows:1fr;opacity:1}
+.lkextra>div{min-height:0;overflow:hidden}
+.lkextra .lk:first-child{border-top:1px solid var(--line)}
+.lkmore{display:block;margin:4px auto 0;padding:6px 12px;border:0;background:none;color:var(--sub);font:inherit;font-size:13px;cursor:pointer;transition:color .15s ease}
+.lkmore:hover{color:var(--fg)}
+.lkmore:focus-visible{outline:2px solid var(--fg);outline-offset:2px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){.lkextra,.lkmore{transition:none}}
 .lkt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .lkt b{font-size:14px;font-weight:500;line-height:1.45;overflow-wrap:anywhere}
 .lkt small{font-size:12px;line-height:1.4;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -331,6 +340,7 @@ const withStd=arr=>{
   STD.forEach((k,j)=>{if(a.some(x=>x.k===k))return;let at=0;a.forEach((x,i)=>{const s=STD.indexOf(x.k);if(s>-1&&s<j)at=i+1});a.splice(at,0,{k,v:''})});
   return a;
 };
+let offLinksExpanded=false;/* 僅保留本頁連結的展開狀態，不寫入資料庫 */
 let sel=null;/* 目前篩選的區塊：null＝全部，否則是區塊代號 */
 /* 照片上限：個人 10、楓之谷角色 5；AD島的「環境」「風格」不限張數 */
 const MAXPH=10,MAXMP=5;
@@ -449,8 +459,9 @@ function render(){
       sec.append(b)});
     /* 第三區「連結」（11/29）：標題＋網址＋箭頭，整列點了開新分頁 */
     {const b=el('div','osub'),hh=el('h4','osh','連結'),L=office.lk;hh.append(el('span','cnt',L.length+' 個'));b.append(hh);
-      if(L.length){const u=el('div','lks');L.forEach(x=>u.append(lkA(x)));b.append(u)}
-      else b.append(el('p','empty','還沒有連結'+(canW?`，按右上「${bl}」`:'')));
+      if(L.length)b.append(officeLinks(L));
+      else offLinksExpanded=false;
+      if(!L.length)b.append(el('p','empty','還沒有連結'+(canW?`，按右上「${bl}」`:'')));
       sec.append(b)}
     G.append(sec);N.append(chip('o',offName,tot));}
   if(!n){G.append(el('p','msg',canW?'還沒有成員，按右上「＋ 新增成員」開始填':'還沒有成員'));gEdit(N);applySel();return}
@@ -475,6 +486,24 @@ function lkA(x){
   const a=el('a','lk'),t=el('span','lkt'),h=lkHost(x.u);a.href=x.u;a.target='_blank';a.rel='noopener noreferrer';a.title=x.u;
   t.append(el('b',null,x.n||h));if(x.n)t.append(el('small',null,h));a.append(t);a.insertAdjacentHTML('beforeend',ARR);
   a.setAttribute('aria-label',(x.n||h)+'（開新分頁）');return a;
+}
+/* 只改 AD島的連結顯示，原有連結順序與儲存流程不變 */
+function officeLinks(list){
+  const w=el('div'),u=el('div','lks');w.append(u);
+  list.slice(0,5).forEach(x=>u.append(lkA(x)));
+  if(list.length<=5){offLinksExpanded=false;return w}
+  const extra=el('div','lkextra'),inner=el('div'),toggle=el('button','lkmore');
+  extra.id='office-links-extra';toggle.type='button';
+  toggle.setAttribute('aria-controls',extra.id);
+  list.slice(5).forEach(x=>inner.append(lkA(x)));extra.append(inner);u.append(extra);
+  const sync=()=>{
+    extra.classList.toggle('open',offLinksExpanded);
+    extra.inert=!offLinksExpanded;extra.setAttribute('aria-hidden',String(!offLinksExpanded));
+    toggle.textContent=offLinksExpanded?'...less':'...more';
+    toggle.setAttribute('aria-expanded',String(offLinksExpanded));
+    toggle.setAttribute('aria-label',offLinksExpanded?'收合連結':'展開全部連結');
+  };
+  toggle.onclick=()=>{offLinksExpanded=!offLinksExpanded;sync()};sync();w.append(toggle);return w;
 }
 /* 篩選按鈕：key＝null 是 All；按已選的那顆＝取消回到 All */
 function chip(key,label,count){
