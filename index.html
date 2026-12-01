@@ -43,7 +43,10 @@ a.go{color:var(--fg);font-size:13px;text-underline-offset:3px}
 .chips{display:flex;flex-wrap:wrap;gap:2px 14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:16px;align-items:start}
 .empty{font-size:13px;color:var(--sub);padding:2px 0 10px}
-.gnav{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.gnav{display:flex;flex-direction:column;gap:12px;margin-top:20px}
+.navrow{display:flex;align-items:flex-start;gap:12px}
+.navlabel{flex:none;min-width:28px;padding-top:5px;font-size:12px;line-height:1.7;color:var(--sub)}
+.navchips{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
 /* 島按鈕＝篩選分頁：按一個只看那一區，再按一次（或按 All）回到全部 */
 .gnav button{font-size:12px;line-height:1.7;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:3px 11px;cursor:pointer}
 .gnav button:hover{background:var(--soft)}
@@ -469,7 +472,11 @@ function render(){
   if(!loaded)return;
   const n=people.length,has=people.filter(hasP).length;
   $('stat').textContent=n?`共 ${n} 位生存者 · 已收到喜好 ${has} 位 · 尚未收到 ${n-has} 位`:'還沒有成員';
-  const G=$('cards'),N=$('gnav');G.replaceChildren();N.replaceChildren(chip(null,'All'));
+  const G=$('cards'),N=el('div','navchips'),nr=el('div','navrow'),topics=el('div','navrow'),tc=el('div','navchips');
+  G.replaceChildren();N.append(chip(null,'All'));
+  nr.setAttribute('role','group');nr.setAttribute('aria-label','名冊分類');nr.append(el('div','navlabel','名冊'),N);
+  topics.setAttribute('role','group');topics.setAttribute('aria-label','主題分類');tc.append(chip('toys','玩具與遊戲'));topics.append(el('div','navlabel','主題'),tc);
+  $('gnav').replaceChildren(nr,topics);
   /* AD島：辦公室照片集，分「環境」「風格」兩區，固定在所有島最上面，不算成員；名稱可在島名編輯改（存 meta/groups.office） */
   {const tot=office.env.length+office.sty.length,sec=el('section','grp'),sh=el('div','sh'),h=el('h2',null,offName),bl=(tot||office.lk.length)?'編輯':'＋ 新增';
     sec.id='gad';sec.dataset.k='o';h.append(el('span','cnt',tot+' 張'));sh.append(h);
@@ -485,7 +492,7 @@ function render(){
       if(!L.length)b.append(el('p','empty','還沒有連結'+(canW?`，按右上「${bl}」`:'')));
       sec.append(b)}
     G.append(sec);N.append(chip('o',offName,tot));}
-  G.append(toysSection());N.append(chip('toys','玩具與遊戲'));
+  G.append(toysSection());
   if(!n){G.append(el('p','msg',canW?'還沒有成員，按右上「＋ 新增成員」開始填':'還沒有成員'));gEdit(N);applySel();return}
   const L=[...groups];people.forEach(p=>{if(p.g&&!L.includes(p.g))L.push(p.g)});
   const sets=L.map(g=>[g,people.filter(p=>p.g===g)]).filter(x=>x[1].length);
