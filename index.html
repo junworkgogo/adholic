@@ -289,7 +289,14 @@ footer{padding-block:56px 40px;font-size:12px;color:var(--sub)}
 #lbs img{width:100%;height:100%;object-fit:cover;display:block}
 @media (max-width:520px){.hero h1{font-size:22px}.gtr{--h:150px}.ht h1{font-size:20px}.ht{column-gap:10px}.avs{gap:6px}.av{width:26px;height:26px}.bub{top:-9px;right:-8px;width:17px;height:13px}#lbs button{width:50px;height:50px}#lb.hs{padding-bottom:max(130px,calc(env(safe-area-inset-bottom,0px) + 118px))}#lb.hs #lbc{bottom:calc(max(14px,env(safe-area-inset-bottom,0px)) + 70px)}th,td{padding:9px 5px}.row{grid-template-columns:1fr 28px;gap:6px;margin-bottom:14px}.row input{grid-area:1/1}.row .x{grid-area:1/2}.row textarea{grid-area:2/1/3/3}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#t,#top,#gate,.av,#lbs button{transition:none}.hi,.gsp b,.bub,.bub circle{animation:none!important}.bub circle{opacity:1}}
-.toy-text{white-space:pre-line;overflow-wrap:anywhere;line-height:1.9;margin:0;padding:16px 0}
+#toys-games .card{padding-bottom:12px}
+#toys-games .ch{margin-bottom:12px}
+.toy-list{list-style:none;margin:0;padding:0}
+.toy-item{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:9px 0;font-size:14px;line-height:1.65}
+.toy-item+.toy-item{border-top:1px solid var(--line)}
+.toy-year{color:var(--sub);font-size:12px;line-height:1.925;font-variant-numeric:tabular-nums}
+.toy-name{min-width:0;overflow-wrap:break-word}
+.toy-list.undated .toy-item{grid-template-columns:minmax(0,1fr)}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -339,7 +346,14 @@ function eraSection(p){
 function toysSection(){
   const sec=el('section','grp'),sh=el('div','sh'),grid=el('div','grid');
   sec.id='toys-games';sec.dataset.k='toys';sh.append(el('h2',null,'玩具與遊戲'));
-  TOYS_GAMES.forEach(x=>{const c=el('article','card'),head=el('div','ch');head.append(el('h3',null,x.k));c.append(head,el('p','toy-text',x.v));grid.append(c)});
+  TOYS_GAMES.forEach(x=>{
+    const c=el('article','card'),head=el('div','ch'),list=el('ul','toy-list');
+    head.append(el('h3',null,x.k));
+    const items=x.v.split(/[、\n]+/).map(t=>t.trim()).filter(Boolean).map(t=>{const m=t.match(/^(\d{4})\s*(.+)$/);return m?{year:m[1],name:m[2]}:{year:'',name:t}});
+    const dated=items.some(t=>t.year);list.classList.toggle('undated',!dated);
+    items.forEach(t=>{const item=el('li','toy-item');if(dated)item.append(el('span','toy-year',t.year));item.append(el('span','toy-name',t.name));list.append(item)});
+    c.append(head,list);grid.append(c);
+  });
   sec.append(sh,grid);return sec;
 }
 
