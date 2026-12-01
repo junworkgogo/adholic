@@ -297,6 +297,11 @@ footer{padding-block:56px 40px;font-size:12px;color:var(--sub)}
 .toy-year{color:var(--sub);font-size:12px;line-height:1.925;font-variant-numeric:tabular-nums}
 .toy-name{min-width:0;overflow-wrap:break-word}
 .toy-list.undated .toy-item{grid-template-columns:minmax(0,1fr)}
+#eraw{margin-top:20px}#eraw>.lab{color:var(--fg);font-weight:600}#eras{display:grid;gap:12px}
+.toy-edit-row{display:grid;grid-template-columns:70px minmax(0,1fr) 28px;gap:8px;margin-bottom:10px;align-items:start}
+.toy-hint{margin-top:16px}#topicnames{display:grid;gap:10px;margin-bottom:12px}
+.toy-item{grid-template-columns:44px minmax(0,1fr) 22px}.toy-list.undated .toy-item{grid-template-columns:minmax(0,1fr) 22px}
+.topic-actions{display:flex;flex-wrap:wrap;gap:6px}.toy-edit-row .x{margin-top:18px}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -323,6 +328,9 @@ footer{padding-block:56px 40px;font-size:12px;color:var(--sub)}
 <button class="btn sm" id="addR" type="button">＋ 新增一項</button>
 <div id="mjw"><div class="lab mjl">楓之谷角色（圖片最多 5 張，按右上 × 移除）</div><div class="phs" id="mps"></div><div class="lab">職業與適合原因（兩格都空白的那組不會存）</div><div id="mjs"></div><button class="btn sm" id="addJ" type="button">＋ 再加一組職業</button></div>
 <div id="muw"><div class="lab">年代代表音樂（標題＋連結，標題可不填，按 × 移除）</div><div id="mus"></div><button class="btn sm" id="addM" type="button">＋ 再加一首</button></div>
+<div id="topicw" hidden><div class="lab">主題名稱</div><div id="topicnames"></div><button class="btn sm" id="addTopic" type="button">＋ 新增主題</button></div>
+<div id="toyw" hidden><label>分類名稱<input id="toycat" maxlength="40"></label><div class="lab toy-hint">一列一個項目；年份可留空</div><div id="toyrows"></div><button class="btn sm" id="addToy" type="button">＋ 新增項目</button></div>
+<div id="eraw"><div class="lab">此年此月代表作品</div><div id="eras"></div></div>
 <div id="gw" hidden><div class="lab">島名稱（有成員的島不能刪；改名後，那座島的成員分類會一起改）</div><div id="gls"></div><button class="btn sm" id="addG" type="button">＋ 新增島</button></div>
 <datalist id="dl"><option value="喜歡的食物"><option value="喜歡的穿搭"><option value="遊戲"><option value="喜歡的節目"><option value="其他情報"><option value="不吃"><option value="喜歡的國家"><option value="書"><option value="運動"><option value="音樂"><option value="電影"></datalist>
 </div><div class="edit-footer"><p class="err" id="err"></p>
@@ -335,26 +343,76 @@ footer{padding-block:56px 40px;font-size:12px;color:var(--sub)}
 /* 來源：設計部月會 資料收集-2.docx；以完整姓名匹配，與個人喜好分開保存。 */
 const ERA_WORKS = {"劉恩誠": [{"k": "音樂", "v": "羅大佑〈穿過你的黑髮的我的手〉、〈家Ⅰ〉、〈吾鄉印象〉"}, {"k": "戲劇", "v": "倚天屠龍記、山歌戀"}, {"k": "電影", "v": "玉卿嫂、"}, {"k": "動畫", "v": "藍色小精靈(歐美)"}, {"k": "綜藝", "v": "綜藝100、歡樂假期、五燈獎、大家一起來、我愛紅娘"}], "許庭瑋": [{"k": "音樂", "v": "齊豫、潘越雲〈夢田〉"}, {"k": "戲劇", "v": "嘉慶君遊台灣 歌仔戲版、一代女皇、火鳳凰"}, {"k": "電影", "v": "衰鬼上錯身(歐美)"}, {"k": "動畫", "v": "原子小金剛(日)"}, {"k": "綜藝", "v": "黃金拍檔、歡樂假期、大亮相、強棒出擊、五燈獎、大家一起來、我愛紅娘"}], "林威辰": [{"k": "音樂", "v": "潘越雲〈幾度夕陽紅〉、〈終須一別〉、〈別留我〉。"}, {"k": "戲劇", "v": "楊貴妃、貴妃傳奇、上錯天堂投錯胎"}, {"k": "電影", "v": "二手貨、富貴列車(港)、洛基4 (歐美)、魔鬼司令 (歐美)、七寶奇謀 (歐美)"}, {"k": "動畫", "v": "超時空要塞(日)"}, {"k": "綜藝", "v": "黃金拍檔、歡樂假期、大亮相、強棒出擊、五燈獎、大家一起來、我愛紅娘"}], "楊皓瀚": [{"k": "音樂", "v": "趙傳〈我終於失去了妳〉、〈你如何還能這樣的溫柔〉、東方快車〈就讓世界多一顆心〉、〈我沒有勇氣拒絕愛我的人〉"}, {"k": "戲劇", "v": "天才房東妙房客、追妻三人行"}, {"k": "電影", "v": "伴我闖天涯(港)"}, {"k": "動畫", "v": "小甜甜(日) 、淘氣阿丹(歐美)"}, {"k": "綜藝", "v": "鑽石舞台、連環泡、歡樂一百點、就在今夜、百戰百勝"}], "呂承穎": [{"k": "音樂", "v": "伍思凱〈特別的愛給特別的你〉、〈寂寞公路〉、黃鶯鶯〈哭砂〉、〈讓愛自由〉。"}, {"k": "戲劇", "v": "浴火鳳凰"}, {"k": "電影", "v": "咖喱辣椒(港)、追夢人／天若有情、小精靈2(歐美)、終極警探2、48小時闖天關(歐美)"}, {"k": "動畫", "v": "阿公講古、綠野仙蹤(日)"}, {"k": "綜藝", "v": "鑽石舞台、連環泡、歡樂一百點、就在今夜、百戰百勝"}], "戴日安": [{"k": "音樂", "v": "鄭智化〈水手〉、〈淡水河邊的煙火〉、〈中產階級〉、〈未婚爸爸〉"}, {"k": "戲劇", "v": "意難忘、我的爸爸是主播"}, {"k": "電影", "v": "黃飛鴻Ⅱ 男兒當自強(港)、未來終結者(歐美)"}, {"k": "動畫", "v": "魔神英雄傳(日)"}, {"k": "綜藝", "v": "綜藝萬花筒、玫瑰之夜"}], "林伯豪": [{"k": "音樂", "v": "鄭智化〈水手〉、〈淡水河邊的煙火〉、〈中產階級〉、〈未婚爸爸〉"}, {"k": "戲劇", "v": "意難忘、我的爸爸是主播"}, {"k": "電影", "v": "黃飛鴻Ⅱ：男兒當自強(港)、未來終結者(歐美)"}, {"k": "動畫", "v": "魔神英雄傳(日)"}, {"k": "綜藝", "v": "綜藝萬花筒、玫瑰之夜"}], "林詰健": [{"k": "音樂", "v": "王傑〈英雄淚〉、〈下次的相逢在什麼時候〉、郭富城〈愛你〉、〈不要讓你知道〉。"}, {"k": "戲劇", "v": "神仙老爸、財神爺報到、少女身世之謎(日)、年輕太太法力無邊(日)"}, {"k": "電影", "v": "少年吔，安啦！、新龍門客棧(港)、警察故事Ⅲ：超級警察(港)、異形3(歐美)"}, {"k": "動畫", "v": "凡爾賽玫瑰(日)"}, {"k": "綜藝", "v": "綜藝萬花筒、玫瑰之夜"}], "林郁翎": [{"k": "音樂", "v": "吳奇隆〈追風少年〉、〈祝你一路順風〉、伍佰〈愛上別人是快樂的事〉、〈沒人愛的女孩〉。"}, {"k": "戲劇", "v": "琉璃花 中視，花系列、愛的競走(日)、今生只愛你(日)"}, {"k": "電影", "v": "逃學歪傳、紅豬(日)、俠盜高飛(港)、鹿鼎記Ⅱ：神龍教(港)、美女與野獸(歐美)、致命武器3(歐美)"}, {"k": "動畫", "v": "紅豬(日) 、美女與野獸(歐美)"}, {"k": "綜藝", "v": "綜藝萬花筒、玫瑰之夜"}], "郭怡吟": [{"k": "音樂", "v": "王傑〈紅塵有你〉、〈Baby I'm Your Man〉、郭富城〈把所有的愛都留給你〉、〈情非得已離開你〉"}, {"k": "戲劇", "v": "木棉花的春天 花系列版、刺馬"}, {"k": "電影", "v": "城市獵人(港)、功夫皇帝方世玉(港)、親愛的，我把孩子放大了 (歐美)》"}, {"k": "動畫", "v": "凡爾賽玫瑰(日)、魔神英雄傳(日)"}, {"k": "綜藝", "v": "黃金舞台、抱喜報喜DoReMi"}], "李柏萱": [{"k": "音樂", "v": "王傑〈紅塵有你〉、〈Baby I'm Your Man〉、郭富城〈把所有的愛都留給你〉、〈情非得已離開你〉"}, {"k": "戲劇", "v": "木棉花的春天 花系列版、刺馬"}, {"k": "電影", "v": "城市獵人(港)、功夫皇帝方世玉(港)、親愛的，我把孩子放大了 (歐美)》"}, {"k": "動畫", "v": "凡爾賽玫瑰(日)、魔神英雄傳(日)"}, {"k": "綜藝", "v": "黃金舞台、抱喜報喜DoReMi"}], "王佑珊": [{"k": "音樂", "v": "郭富城〈天涯〉、〈愛你太深〉、金城武〈溫柔超人〉、〈鮮花禮物情人節〉"}, {"k": "戲劇", "v": "金牌劇場－天下父母心、戀愛季節(日)"}, {"k": "電影", "v": "醉拳Ⅱ(港)、超級戰警(歐美)、窈窕奶爸(歐美)、修女也瘋狂Ⅱ(歐美)"}, {"k": "動畫", "v": "凡爾賽玫瑰(日)、魔神英雄傳(日)"}, {"k": "綜藝", "v": "龍兄虎弟、娛樂新聞"}], "嚴筱竺": [{"k": "音樂", "v": "趙詠華〈最浪漫的事〉、〈我的愛我的夢我的家〉、張信哲〈別怕我傷心〉、〈有一點動心〉〔與劉嘉玲合唱〕。"}, {"k": "戲劇", "v": "七俠五義、俠義見青天"}, {"k": "電影", "v": "報告班長3、捍衛戰警(歐美)"}, {"k": "動畫", "v": "絕對無敵(日)"}, {"k": "綜藝", "v": "龍兄虎弟、娛樂新聞"}], "魏昱江": [{"k": "音樂", "v": "黃乙玲〈可恨的愛人〉、〈咱的一生咱的愛〉、〈天知地知〉、〈傷心的車站〉。"}, {"k": "戲劇", "v": "今生今世、全為了你(日)、慰安婦的情人(韓)"}, {"k": "電影", "v": "我的美麗與哀愁、月滿水沙蓮、追女仔95之綺夢(港)、火線追緝令(歐美)、異種(歐美)"}, {"k": "動畫", "v": "魔力小金魚(日) 、灌籃高手(日)"}, {"k": "綜藝", "v": "歡樂神仙窩、超級星期天、黃金傳奇、完全娛樂"}], "王家駿": [{"k": "音樂", "v": "陶喆〈愛，很簡單〉、〈沙灘〉、〈飛機場的10:30〉、〈流沙〉。"}, {"k": "戲劇", "v": "嘉慶君遊台灣、女人花 花系列、德川家康(日)、白色之戀Ⅱ(日)、愛的宣言(日)"}, {"k": "電影", "v": "情義之西西里島/黑金(港)、魔鬼代言人(歐美)、星艦戰將(歐美)、鐵達尼號(歐美)"}, {"k": "動畫", "v": "爆走兄弟(日)"}, {"k": "綜藝", "v": "我猜我猜我猜猜猜、天才Bang!Bang!Bang!、非常男女、娛樂百分百"}], "謝蕙如": [{"k": "音樂", "v": "江蕙〈半醉半清醒〉、〈落雨聲〉、林憶蓮〈鏗鏘玫瑰〉、〈飛翔〉"}, {"k": "戲劇", "v": "燕雙飛、孽女花、理想的結婚(日)、愛上Mr.Q(韓)"}, {"k": "電影", "v": "淘氣小兵兵(歐美)"}, {"k": "動畫", "v": "玩偶遊戲(日) 、神奇寶貝(日)"}, {"k": "綜藝", "v": "龍虎綜藝王"}], "莊雯雯": [{"k": "音樂", "v": "高慧君〈認真的女人最美麗〉、〈雨季過後〉、錦繡二重唱〈明天也要作伴〉、〈我的Super Life〉。"}, {"k": "戲劇", "v": "台灣廖添丁、織田信長(日)、愛上Mr.Q(韓)"}, {"k": "電影", "v": "徵婚啟事、七夜怪談(日) 、陰陽路5：一見發財(港)、電子情書(歐美)、老師不是人(歐美)"}, {"k": "動畫", "v": "玩偶遊戲(日) 、神奇寶貝(日)"}, {"k": "綜藝", "v": "龍虎綜藝王"}], "蔡紫婷": [{"k": "音樂", "v": "黃品源〈小薇〉、〈雪花〉、阿杜〈堅持到底〉、〈天蠍蝴蝶〉。"}, {"k": "戲劇", "v": "流星花園Ⅱ、天下無雙、頑固老哥(日)"}, {"k": "電影", "v": "台北晚九朝五、貓的報恩(日) 、玩命快遞(歐美)、哈利波特：消失的密室(歐美)"}, {"k": "動畫", "v": "頭文字D(日)、貓的報恩(日)"}, {"k": "綜藝", "v": "綜藝大哥大、綜藝大集合、周日八點黨、超級大富翁"}]};
 const TOYS_GAMES = [{"k": "玩具", "v": "泡泡膠／太空氣球、水中套圈機、"}, {"k": "街機", "v": "1986泡泡龍、1987快打旋風、1989吞食天地、1990雪人兄弟、1990雷電、1994 KOF、1996越南大戰、2003甲蟲王者、2005恐龍王、2020寶可夢加傲樂、2025寶可夢明耀之星"}, {"k": "電腦遊戲", "v": "1985三國志、1989大富翁系列、1989模擬城市、1990軒轅劍系列、1991美少女夢工場、1995仙劍奇俠傳、1993毀滅戰士、1996暗黑破壞神、1996雷神之鎚、2009植物大戰殭屍、"}, {"k": "網咖", "v": "1996紅色警戒、1998星海爭霸、1997世紀帝國、1999 CS、2000天堂、石器時代、魔力寶貝、RO仙境傳說、魔獸世界、楓之谷、瑪奇、勁舞團、彈水阿給、跑跑卡丁車、暗黑破壞神II、2002 魔獸爭霸III、2010英雄聯盟"}, {"k": "手機遊戲", "v": "2009憤怒鳥、2010水果忍者、2012 Candy Crush、2013神魔之塔、2013怪物彈珠、2016 傳說對決、\n2017天堂M、2018楓之谷M、2021皮克敏Bloom(2001皮克敏Game Cube)、2022暗黑破壞神 永生不朽、2022大富翁11、2024 Age of Empires Mobile"}, {"k": "遊戲機", "v": "1983紅白機、1988Mega Drive／Genesis、1990超級任天堂、1994 PlayStation、\n1996 Nintendo 64、2001 Game Cube、2001 Xbox、2005 Xbox 360、2006 Wii、\n2017 Switch、2020 PS5"}, {"k": "掌機", "v": "1989 Game Boy、1990 SEGA Game Gear、1998 Game Boy Color、2004 NDS(Nintendo DS)、2004 PSP、\n2011 N3DS(Nintendo 3DS)、2011 PS Vita、2012 Wii U、2017 Switch、2025 Switch 2"}, {"k": "樂高與積木", "v": "現在的樂高跟以前的差異"}, {"k": "其他玩具", "v": "森林家族、萬能麥斯 Mighty Max、Polly Pocket口袋娃娃、1982四驅車\n1996電子雞 Tamagotchi\n1999戰鬥陀螺\n1998魔法風雲會、2000遊戲王卡、2019寶可夢卡、"}];
-const eraOf=p=>{const raw=String(p.n||'').trim(),name=raw==='戴子翔'?'戴日安':raw;return Object.hasOwn(ERA_WORKS,name)?ERA_WORKS[name]:[]};
+const ERA_KEYS=['音樂','戲劇','電影','動畫','綜藝'];
+const eraOf=p=>{
+  if(p.era&&typeof p.era==='object'&&!Array.isArray(p.era))return ERA_KEYS.map(k=>({k,v:Object.hasOwn(p.era,k)&&typeof p.era[k]==='string'?p.era[k]:''}));
+  const raw=String(p.n||'').trim(),name=raw==='戴子翔'?'戴日安':raw;
+  return Object.hasOwn(ERA_WORKS,name)?ERA_WORKS[name]:[];
+};
+function fillEra(p){
+  const values=new Map(eraOf(p||{}).map(x=>[x.k,x.v]));$('eras').replaceChildren();
+  ERA_KEYS.forEach((k,i)=>{const label=el('label',null,k),input=el('textarea');input.id='era-'+i;input.rows=2;input.value=values.get(k)||'';input.oninput=()=>fit(input);label.append(input);$('eras').append(label)});
+}
+const readEra=()=>Object.fromEntries(ERA_KEYS.map((k,i)=>[k,$('era-'+i).value.trim()]));
 function eraSection(p){
-  const list=eraOf(p);if(!list.length)return null;
+  const list=eraOf(p);if(!list.some(x=>x.v.trim()))return null;
   const w=el('div','mu'),t=el('table','kv'),body=el('tbody');
-  w.append(el('div','mph','年代代表作品'));
-  list.forEach(x=>body.append(row(el('th',null,x.k),cell(C(x.v)))));
+  w.append(el('div','mph','此年此月代表作品'));
+  list.forEach(x=>body.append(row(el('th',null,x.k),cell(x.v?C(x.v):dash()))));
   t.append(body);w.append(t);return w;
 }
-function toysSection(){
+let topicsData={},editingTheme='toys',editingCategory=null;
+const topicIds=()=>['toys',...Object.keys(topicsData).filter(k=>k!=='toys'&&/^t[a-z0-9]+$/.test(k))];
+const topicName=id=>typeof topicsData[id]?.name==='string'&&topicsData[id].name.trim()?topicsData[id].name.trim():(id==='toys'?'玩具與遊戲':'未命名主題');
+const topicKey=id=>id==='toys'?'toys':'topic:'+id;
+const splitToy=v=>String(v||'').split(/[、\n]+/).map(t=>t.trim()).filter(Boolean).map(t=>{const m=t.match(/^(\d{4})\s*(.+)$/);return m?{year:m[1],name:m[2]}:{year:'',name:t}});
+function topicCategories(id){
+  const saved=topicsData[id]?.categories||{},base=id==='toys'?TOYS_GAMES.map((x,i)=>({id:'c'+i,k:x.k,items:splitToy(x.v)})):[];
+  const keys=[...base.map(x=>x.id),...Object.keys(saved).filter(k=>/^c[a-z0-9]+$/.test(k)&&!base.some(x=>x.id===k))];
+  return keys.map(key=>{const v=saved[key];if(v&&typeof v==='object')return{id:key,k:typeof v.k==='string'?v.k:'未命名分類',items:(Array.isArray(v.items)?v.items:[]).filter(x=>x&&typeof x.name==='string'&&x.name.trim()).map(x=>({year:typeof x.year==='string'?x.year:'',name:x.name}))};return base.find(x=>x.id===key)}).filter(Boolean);
+}
+const toyText=c=>[c.k,...c.items.map(t=>[t.year,t.name].filter(Boolean).join(' '))].join('\n');
+function toysSection(id='toys'){
   const sec=el('section','grp'),sh=el('div','sh'),grid=el('div','grid');
-  sec.id='toys-games';sec.dataset.k='toys';sh.append(el('h2',null,'玩具與遊戲'));
-  TOYS_GAMES.forEach(x=>{
-    const c=el('article','card'),head=el('div','ch'),list=el('ul','toy-list');
-    head.append(el('h3',null,x.k));
-    const items=x.v.split(/[、\n]+/).map(t=>t.trim()).filter(Boolean).map(t=>{const m=t.match(/^(\d{4})\s*(.+)$/);return m?{year:m[1],name:m[2]}:{year:'',name:t}});
-    const dated=items.some(t=>t.year);list.classList.toggle('undated',!dated);
-    items.forEach(t=>{const item=el('li','toy-item');if(dated)item.append(el('span','toy-year',t.year));item.append(el('span','toy-name',t.name));list.append(item)});
-    c.append(head,list);grid.append(c);
+  sec.id=id==='toys'?'toys-games':'topic-'+id;sec.dataset.k=topicKey(id);sec.dataset.topic='true';sh.append(el('h2',null,topicName(id)));
+  if(canW)sh.append(btn('＋ 新增分類',()=>openT(id)));
+  const categories=topicCategories(id);
+  categories.forEach(x=>{
+    const c=el('article','card'),head=el('div','ch'),list=el('ul','toy-list'),actions=el('div','topic-actions');c.dataset.category=x.id;
+    head.append(el('h3',null,x.k));actions.append(btn('複製文字',()=>writeClip(toyText(x),()=>toast('已複製 '+x.k))));if(canW)actions.append(btn('編輯',()=>openT(id,x.id)));head.append(actions);
+    const dated=x.items.some(t=>t.year);list.classList.toggle('undated',!dated);
+    x.items.forEach(t=>{const item=el('li','toy-item'),copyButton=el('button','cp');if(dated)item.append(el('span','toy-year',t.year));item.append(el('span','toy-name',t.name));copyButton.type='button';copyButton.innerHTML=IC;copyButton.setAttribute('aria-label','複製 '+t.name);copyButton.onclick=()=>copy([t.year,t.name].filter(Boolean).join(' '),copyButton);item.append(copyButton);list.append(item)});
+    c.append(head,list);if(!x.items.length)c.append(el('p','empty','還沒有項目'));grid.append(c);
   });
+  if(!categories.length)grid.append(el('p','empty','還沒有分類，按「＋ 新增分類」開始填'));
   sec.append(sh,grid);return sec;
+}
+function addToyRow(year='',name=''){
+  const r=el('div','toy-edit-row'),yl=el('label',null,'年份'),nl=el('label',null,'項目'),y=el('input'),n=el('input'),remove=el('button','x','×');
+  y.value=year;y.maxLength=4;y.inputMode='numeric';y.placeholder='可留空';n.value=name;yl.append(y);nl.append(n);remove.type='button';remove.setAttribute('aria-label','移除項目');remove.onclick=()=>r.remove();r.append(yl,nl,remove);$('toyrows').append(r);return r;
+}
+function openT(theme,category=null){
+  mode='t';cur=null;editingTheme=theme;editingCategory=category;show('t');const data=topicCategories(theme).find(x=>x.id===category);$('mt').textContent=data?'編輯'+data.k:'新增分類';$('toycat').value=data?.k||'';$('toyrows').replaceChildren();(data?.items.length?data.items:[{year:'',name:''}]).forEach(x=>addToyRow(x.year,x.name));openBox();$('toycat').focus();
+}
+function addTopicRow(id,name=''){
+  const label=el('label',null,'主題名稱'),input=el('input');input.value=name;input.maxLength=40;label.dataset.topicId=id;label.dataset.originalName=name;label.append(input);$('topicnames').append(label);return input;
+}
+function openTopics(){mode='topics';cur=null;show(mode);$('mt').textContent='編輯主題';$('topicnames').replaceChildren();topicIds().forEach(id=>addTopicRow(id,topicName(id)));openBox();$('topicnames').querySelector('input')?.focus()}
+async function saveTopics(){
+  const rows=[...$('topicnames').children].map(x=>({id:x.dataset.topicId,name:x.querySelector('input').value.trim(),original:x.dataset.originalName}));
+  if(rows.some(x=>!x.name)){ $('err').textContent='請填主題名稱';return }
+  if(new Set(rows.map(x=>x.name)).size!==rows.length){$('err').textContent='主題名稱不能重複';return}
+  const changed=rows.filter(x=>x.name!==x.original),updates={};changed.forEach(x=>updates['topics/'+x.id+'/name']=x.name);if(!changed.length){closeBox();return}$('cancel').disabled=true;$('save').disabled=true;$('save').textContent='儲存中…';
+  try{await db.update(updates);changed.forEach(x=>topicsData[x.id]={...topicsData[x.id],name:x.name});closeBox();render();toast('已儲存')}
+  catch(e){$('err').textContent='沒存成功，請再試一次';$('save').disabled=false;$('save').textContent='儲存'}finally{$('cancel').disabled=false}
+}
+async function saveT(){
+  const theme=editingTheme;
+  const name=$('toycat').value.trim();if(!name){$('err').textContent='請填分類名稱';$('toycat').focus();return}
+  const items=[];for(const r of $('toyrows').children){const [y,n]=r.querySelectorAll('input'),year=y.value.trim(),name=n.value.trim();if(!year&&!name)continue;if(!name){$('err').textContent='請填項目名稱';n.focus();return}if(year&&!/^\d{4}$/.test(year)){$('err').textContent='年份請填四位數，或留空';y.focus();return}items.push({year,name})}
+  const category=editingCategory||'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),data={k:name,items};$('cancel').disabled=true;$('save').disabled=true;$('save').textContent='儲存中…';
+  try{await db.doc('topics/'+theme+'/categories/'+category).set(data);const topic=topicsData[theme]||{};topicsData[theme]={...topic,categories:{...topic.categories,[category]:data}};sel=topicKey(theme);closeBox();render();toast('已儲存')}
+  catch(e){$('err').textContent='沒存成功，請再試一次';$('save').disabled=false;$('save').textContent='儲存'}finally{$('cancel').disabled=false}
 }
 
 const FB_URL='https://adholic-roster-default-rtdb.asia-southeast1.firebasedatabase.app';
@@ -411,7 +469,7 @@ function cardText(p){
   withStd(p.p).forEach(x=>{if(has(x.v))L.push((x.k||'其他')+'：'+x.v)});
   mjOf(p).forEach(x=>{if(has(x.j))L.push('楓之谷職業：'+x.j);if(has(x.r))L.push('適合原因：'+x.r)});
   muOf(p).forEach(x=>L.push('年代代表音樂：'+(has(x.n)?x.n+' ':'')+x.u));
-  eraOf(p).forEach(x=>L.push('年代代表'+x.k+'：'+x.v));
+  eraOf(p).forEach(x=>{if(has(x.v))L.push('此年此月代表作品・'+x.k+'：'+x.v)});
   return L.join('\n');
 }
 function copyAll(p,b){writeClip(cardText(p),()=>{b.classList.add('ok');b.textContent='已複製';toast(`已複製 ${p.n||''} 的資料`);setTimeout(()=>{b.classList.remove('ok');b.textContent='複製文字'},1400)})}
@@ -489,7 +547,7 @@ function render(){
   const G=$('cards'),N=el('div','navchips'),nr=el('div','navrow'),topics=el('div','navrow'),tc=el('div','navchips');
   G.replaceChildren();N.append(chip(null,'All'));
   nr.setAttribute('role','group');nr.setAttribute('aria-label','名冊分類');nr.append(el('div','navlabel','名冊'),N);
-  topics.setAttribute('role','group');topics.setAttribute('aria-label','主題分類');tc.append(chip('toys','玩具與遊戲'));topics.append(el('div','navlabel','主題'),tc);
+  topics.setAttribute('role','group');topics.setAttribute('aria-label','主題分類');topicIds().forEach(id=>tc.append(chip(topicKey(id),topicName(id))));if(canW){const edit=btn('編輯主題',openTopics);tc.append(edit)};topics.append(el('div','navlabel','主題'),tc);
   $('gnav').replaceChildren(nr,topics);
   /* AD島：辦公室照片集，分「環境」「風格」兩區，固定在所有島最上面，不算成員；名稱可在島名編輯改（存 meta/groups.office） */
   {const tot=office.env.length+office.sty.length,sec=el('section','grp'),sh=el('div','sh'),h=el('h2',null,offName),bl=(tot||office.lk.length)?'編輯':'＋ 新增';
@@ -506,7 +564,7 @@ function render(){
       if(!L.length)b.append(el('p','empty','還沒有連結'+(canW?`，按右上「${bl}」`:'')));
       sec.append(b)}
     G.append(sec);N.append(chip('o',offName,tot));}
-  G.append(toysSection());
+  topicIds().forEach(id=>G.append(toysSection(id)));
   if(!n){G.append(el('p','msg',canW?'還沒有成員，按右上「＋ 新增成員」開始填':'還沒有成員'));gEdit(N);applySel();return}
   const L=[...groups];people.forEach(p=>{if(p.g&&!L.includes(p.g))L.push(p.g)});
   const sets=L.map(g=>[g,people.filter(p=>p.g===g)]).filter(x=>x[1].length);
@@ -559,7 +617,7 @@ function gEdit(N){if(!canW)return;const e=el('button','gedit');e.type='button';e
 function applySel(){
   const secs=[...$('cards').children].filter(s=>s.dataset.k);
   if(sel!==null&&!secs.some(s=>s.dataset.k===sel))sel=null;/* 選的島被刪光了就回到全部 */
-  secs.forEach(s=>{s.hidden=s.dataset.k==='toys'?sel!=='toys':sel!==null&&s.dataset.k!==sel});
+  secs.forEach(s=>{s.hidden=s.dataset.topic==='true'?sel!==s.dataset.k:sel!==null&&s.dataset.k!==sel});
   [...$('gnav').querySelectorAll('.chip')].forEach(b=>{const on=(b.dataset.k??null)===sel;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
   syncOff();
 }
@@ -693,12 +751,12 @@ function addGRow(name,orig){
 }
 const fit=t=>{t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'};
 function show(m){
-  $('base').hidden=$('rl').hidden=$('rows').hidden=$('addR').hidden=$('mjw').hidden=$('muw').hidden=m!=='p';
-  $('phw').hidden=m!=='p';$('ofw').hidden=m!=='o';$('gw').hidden=m!=='g';$('del').hidden=!(m==='p'&&cur);
+  $('base').hidden=$('rl').hidden=$('rows').hidden=$('addR').hidden=$('mjw').hidden=$('muw').hidden=$('eraw').hidden=m!=='p';
+  $('toyw').hidden=m!=='t';$('topicw').hidden=m!=='topics';$('phw').hidden=m!=='p';$('ofw').hidden=m!=='o';$('gw').hidden=m!=='g';$('del').hidden=!(m==='p'&&cur);
 }
 function setDel(){const d=$('del');d.classList.toggle('arm',delArm);d.innerHTML=TRASH+(delArm?'<span>再按一次刪除</span>':'');d.setAttribute('aria-label',delArm?'再按一次就刪除成員':'刪除成員');d.title=delArm?'再按一次就刪除':'刪除成員'}
 function openBox(){
-  delArm=false;busyN=0;setDel();$('err').textContent='';$('save').disabled=false;$('save').textContent='儲存';
+  delArm=false;busyN=0;$('cancel').disabled=false;setDel();$('err').textContent='';$('save').disabled=false;$('save').textContent='儲存';
   $('ov').hidden=false;syncLock();$('ov').querySelector('.edit-scroll').scrollTop=0;$('ov').querySelectorAll('textarea').forEach(fit);
   (mode==='p'?$('fn'):mode==='g'?$('gls').querySelector('input'):null)?.focus();
 }
@@ -707,7 +765,7 @@ function openP(p){
   mode='p';cur=p||null;$('mt').textContent=p?'編輯成員':'新增成員';show('p');
   PS.a.max=MAXPH;PS.a.ts=160;$('phl').textContent=`照片（最多 ${MAXPH} 張，按右上 × 移除）`;
   $('fn').value=p?.n||'';$('fk').value=p?.k||'';$('fb').value=p?.b||'';fillG(p?.g||'');$('rows').replaceChildren();
-  withStd(p?.p).forEach(x=>addRow(x.k,x.v));
+  withStd(p?.p).forEach(x=>addRow(x.k,x.v));fillEra(p);
   $('mjs').replaceChildren();const mj=p?mjOf(p):[];(mj.length?mj:[{j:'',r:''}]).forEach(x=>addJob(x.j,x.r));
   $('mus').replaceChildren();const mu=p?muOf(p):[];(mu.length?mu:[{n:'',u:''}]).forEach(x=>addLk(x.n,x.u,'mus'));
   PS.a.list=(p?phOf(p):[]).map(x=>({i:x.i,t:x.t}));PS.a.del=[];
@@ -741,6 +799,8 @@ document.addEventListener('keydown',e=>{
   /* 填寫視窗可按 Esc 關（＝取消）；點背景仍然不關。打中文選字時的 Esc、儲存中都不關 */
   if(!$('ov').hidden&&e.key==='Escape'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();if($('save').textContent==='儲存')closeBox()}
 });
+$('addToy').onclick=()=>addToyRow().querySelectorAll('input')[1].focus();
+$('addTopic').onclick=()=>addTopicRow('t'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)).focus();
 $('addR').onclick=()=>addRow();
 $('addJ').onclick=()=>addJob().querySelector('input').focus();
 $('addG').onclick=()=>addGRow('',null).querySelector('input').focus();
@@ -770,6 +830,8 @@ async function saveG(){
   catch(e){E('沒存成功（'+(e?.code||'錯誤')+'），請再按一次儲存');S.disabled=false;S.textContent='儲存'}
 }
 $('save').onclick=async()=>{
+  if(mode==='topics')return saveTopics();
+  if(mode==='t')return saveT();
   if(mode==='g')return saveG();
   const S=$('save'),fail=m=>{$('err').textContent=m;S.disabled=false;S.textContent='儲存'};
   let ref,body,dels=[];
@@ -779,7 +841,7 @@ $('save').onclick=async()=>{
     if(b&&!md(b)){$('err').textContent='生日請寫成 1994/6/23，年份不知道寫 ?/8/11';return}
     const id=cur?cur.id:'p'+Date.now().toString(36);
     const o=cur?cur.o:people.reduce((m,p)=>Math.max(m,p.o||0),0)+1;
-    body={o,n,k:$('fk').value.trim(),b,g:$('fg').value,p:readRows()};if(cur?.img)body.img=cur.img;
+    body={o,n,k:$('fk').value.trim(),b,g:$('fg').value,p:readRows(),era:readEra()};if(cur?.img)body.img=cur.img;
     if(PS.a.list.length)body.ph=PS.a.list.map(x=>({i:x.i,t:x.t}));
     if(PS.m.list.length)body.mp=PS.m.list.map(x=>({i:x.i,t:x.t}));
     const mj=readMj();if(mj.length)body.mj=mj;
@@ -948,6 +1010,7 @@ function fbAdapter(root){
   canW=true;$('addP').hidden=false;
   const tmr=setTimeout(()=>msg('資料還在讀取，網路可能比較慢'),10000);
   db.collection('people').orderBy('o').onSnapshot(s=>{clearTimeout(tmr);msg('');people=s.docs.map(d=>({id:d.id,...d.data()}));loaded=true;render()},e=>{clearTimeout(tmr);msg('名冊讀取失敗（'+e.code+'），請重新整理')});
+  db.doc('topics').onSnapshot(s=>{const v=s.exists&&s.data();topicsData=v&&typeof v==='object'?v:{};render()},()=>{});
   db.doc('meta/groups').onSnapshot(s=>{const v=(s.exists&&s.data())||{};groups=Array.isArray(v.items)?v.items:[];offName=typeof v.office==='string'&&v.office.trim()?v.office:'AD島';render()},()=>{});
   /* AD島名單；舊格式（ph 帶小圖）先當成「環境」顯示，第一次存檔就搬成新格式 */
   const arr=a=>Array.isArray(a)?a:(a&&typeof a==='object'?Object.values(a):[]);
