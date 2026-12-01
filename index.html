@@ -361,6 +361,7 @@ function eraSection(p){
   list.forEach(x=>body.append(row(el('th',null,x.k),cell(x.v?C(x.v):dash()))));
   t.append(body);w.append(t);return w;
 }
+const TOPICS_PATH='meta/groups/topics';
 let topicsData={},editingTheme='toys',editingCategory=null;
 const topicIds=()=>['toys',...Object.keys(topicsData).filter(k=>k!=='toys'&&/^t[a-z0-9]+$/.test(k))];
 const topicName=id=>typeof topicsData[id]?.name==='string'&&topicsData[id].name.trim()?topicsData[id].name.trim():(id==='toys'?'玩具與遊戲':'未命名主題');
@@ -402,17 +403,17 @@ async function saveTopics(){
   const rows=[...$('topicnames').children].map(x=>({id:x.dataset.topicId,name:x.querySelector('input').value.trim(),original:x.dataset.originalName}));
   if(rows.some(x=>!x.name)){ $('err').textContent='請填主題名稱';return }
   if(new Set(rows.map(x=>x.name)).size!==rows.length){$('err').textContent='主題名稱不能重複';return}
-  const changed=rows.filter(x=>x.name!==x.original),updates={};changed.forEach(x=>updates['topics/'+x.id+'/name']=x.name);if(!changed.length){closeBox();return}$('cancel').disabled=true;$('save').disabled=true;$('save').textContent='儲存中…';
+  const changed=rows.filter(x=>x.name!==x.original),updates={};changed.forEach(x=>updates[TOPICS_PATH+'/'+x.id+'/name']=x.name);if(!changed.length){closeBox();return}$('cancel').disabled=true;$('save').disabled=true;$('save').textContent='儲存中…';
   try{await db.update(updates);changed.forEach(x=>topicsData[x.id]={...topicsData[x.id],name:x.name});closeBox();render();toast('已儲存')}
-  catch(e){$('err').textContent='沒存成功，請再試一次';$('save').disabled=false;$('save').textContent='儲存'}finally{$('cancel').disabled=false}
+  catch(e){$('err').textContent='沒存成功（'+(e?.code||'錯誤')+'），請再試一次';$('save').disabled=false;$('save').textContent='儲存'}finally{$('cancel').disabled=false}
 }
 async function saveT(){
   const theme=editingTheme;
   const name=$('toycat').value.trim();if(!name){$('err').textContent='請填分類名稱';$('toycat').focus();return}
   const items=[];for(const r of $('toyrows').children){const [y,n]=r.querySelectorAll('input'),year=y.value.trim(),name=n.value.trim();if(!year&&!name)continue;if(!name){$('err').textContent='請填項目名稱';n.focus();return}if(year&&!/^\d{4}$/.test(year)){$('err').textContent='年份請填四位數，或留空';y.focus();return}items.push({year,name})}
   const category=editingCategory||'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),data={k:name,items};$('cancel').disabled=true;$('save').disabled=true;$('save').textContent='儲存中…';
-  try{await db.doc('topics/'+theme+'/categories/'+category).set(data);const topic=topicsData[theme]||{};topicsData[theme]={...topic,categories:{...topic.categories,[category]:data}};sel=topicKey(theme);closeBox();render();toast('已儲存')}
-  catch(e){$('err').textContent='沒存成功，請再試一次';$('save').disabled=false;$('save').textContent='儲存'}finally{$('cancel').disabled=false}
+  try{await db.doc(TOPICS_PATH+'/'+theme+'/categories/'+category).set(data);const topic=topicsData[theme]||{};topicsData[theme]={...topic,categories:{...topic.categories,[category]:data}};sel=topicKey(theme);closeBox();render();toast('已儲存')}
+  catch(e){$('err').textContent='沒存成功（'+(e?.code||'錯誤')+'），請再試一次';$('save').disabled=false;$('save').textContent='儲存'}finally{$('cancel').disabled=false}
 }
 
 const FB_URL='https://adholic-roster-default-rtdb.asia-southeast1.firebasedatabase.app';
@@ -821,7 +822,7 @@ async function saveG(){
   const gone=groups.filter(g=>!isl.some(r=>r.o===g)),stuck=gone.find(g=>people.some(p=>p.g===g));
   if(stuck)return E(`「${stuck}」還有成員，不能刪`);
   const ren={};isl.forEach(r=>{if(r.o&&r.o!==r.n)ren[r.o]=r.n});
-  const upd={'meta/groups':{items:isl.map(r=>r.n),office:off}};
+  const upd={'meta/groups/items':isl.map(r=>r.n),'meta/groups/office':off};
   people.forEach(p=>{if(p.g&&ren[p.g])upd['people/'+p.id+'/g']=ren[p.g]});/* 改島名時，這座島的成員分類一起改 */
   /* 正在篩選的島被改名：存完改選新名字（存完兩邊資料都到了才重畫，避免中途畫面以為島不見而跳回 All） */
   const want=(sel&&sel.startsWith('g:')&&ren[sel.slice(2)])?'g:'+ren[sel.slice(2)]:sel;
@@ -865,7 +866,7 @@ $('save').onclick=async()=>{
     return;
   }else return;
   S.disabled=true;S.textContent='儲存中…';
-  try{await ref.set(body);if(mode==='p'&&body.g&&!groups.includes(body.g))await db.doc('meta/groups').set({items:[...groups,body.g],office:offName});
+  try{await ref.set(body);if(mode==='p'&&body.g&&!groups.includes(body.g))await db.update({'meta/groups/items':[...groups,body.g],'meta/groups/office':offName});
     if(dels.length){PS.a.del=[];PS.m.del=[];await Promise.all(dels.map(k=>db.doc('photos/'+k).delete().catch(()=>{})))}
     closeBox();toast('已儲存')}
   catch(e){fail('沒存成功（'+(e?.code||'錯誤')+'），請再按一次儲存')}
@@ -1010,7 +1011,7 @@ function fbAdapter(root){
   canW=true;$('addP').hidden=false;
   const tmr=setTimeout(()=>msg('資料還在讀取，網路可能比較慢'),10000);
   db.collection('people').orderBy('o').onSnapshot(s=>{clearTimeout(tmr);msg('');people=s.docs.map(d=>({id:d.id,...d.data()}));loaded=true;render()},e=>{clearTimeout(tmr);msg('名冊讀取失敗（'+e.code+'），請重新整理')});
-  db.doc('topics').onSnapshot(s=>{const v=s.exists&&s.data();topicsData=v&&typeof v==='object'?v:{};render()},()=>{});
+  db.doc(TOPICS_PATH).onSnapshot(s=>{const v=s.exists&&s.data();topicsData=v&&typeof v==='object'?v:{};render()},()=>{});
   db.doc('meta/groups').onSnapshot(s=>{const v=(s.exists&&s.data())||{};groups=Array.isArray(v.items)?v.items:[];offName=typeof v.office==='string'&&v.office.trim()?v.office:'AD島';render()},()=>{});
   /* AD島名單；舊格式（ph 帶小圖）先當成「環境」顯示，第一次存檔就搬成新格式 */
   const arr=a=>Array.isArray(a)?a:(a&&typeof a==='object'?Object.values(a):[]);
