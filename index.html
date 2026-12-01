@@ -302,6 +302,9 @@ footer{padding-block:56px 40px;font-size:12px;color:var(--sub)}
 .toy-hint{margin-top:16px}#topicnames{display:grid;gap:10px;margin-bottom:12px}
 .toy-item{grid-template-columns:44px minmax(0,1fr) 22px}.toy-list.undated .toy-item{grid-template-columns:minmax(0,1fr) 22px}
 .topic-actions{display:flex;flex-wrap:wrap;gap:6px}.toy-edit-row .x{margin-top:18px}
+.icon-btn{display:inline-grid;place-items:center;flex:none;width:30px;height:30px;padding:0;border:1px solid var(--line);border-radius:50%;color:var(--sub);background:var(--bg);cursor:pointer}
+.icon-btn svg{width:15px;height:15px;pointer-events:none}.icon-btn:hover{color:var(--fg);background:var(--soft)}
+.gnav .icon-btn{width:29px;height:29px;padding:0;border-style:dashed;line-height:1}.topic-actions{flex:none}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -376,16 +379,16 @@ const toyText=c=>[c.k,...c.items.map(t=>[t.year,t.name].filter(Boolean).join(' '
 function toysSection(id='toys'){
   const sec=el('section','grp'),sh=el('div','sh'),grid=el('div','grid');
   sec.id=id==='toys'?'toys-games':'topic-'+id;sec.dataset.k=topicKey(id);sec.dataset.topic='true';sh.append(el('h2',null,topicName(id)));
-  if(canW)sh.append(btn('＋ 新增分類',()=>openT(id)));
+  if(canW)sh.append(iconBtn('新增分類',PLUS,()=>openT(id)));
   const categories=topicCategories(id);
   categories.forEach(x=>{
     const c=el('article','card'),head=el('div','ch'),list=el('ul','toy-list'),actions=el('div','topic-actions');c.dataset.category=x.id;
-    head.append(el('h3',null,x.k));actions.append(btn('複製文字',()=>writeClip(toyText(x),()=>toast('已複製 '+x.k))));if(canW)actions.append(btn('編輯',()=>openT(id,x.id)));head.append(actions);
+    head.append(el('h3',null,x.k));actions.append(iconBtn('複製'+x.k+'全部文字',IC,()=>writeClip(toyText(x),()=>toast('已複製 '+x.k))));if(canW)actions.append(iconBtn('編輯'+x.k,PEN,()=>openT(id,x.id)));head.append(actions);
     const dated=x.items.some(t=>t.year);list.classList.toggle('undated',!dated);
-    x.items.forEach(t=>{const item=el('li','toy-item'),copyButton=el('button','cp');if(dated)item.append(el('span','toy-year',t.year));item.append(el('span','toy-name',t.name));copyButton.type='button';copyButton.innerHTML=IC;copyButton.setAttribute('aria-label','複製 '+t.name);copyButton.onclick=()=>copy([t.year,t.name].filter(Boolean).join(' '),copyButton);item.append(copyButton);list.append(item)});
+    x.items.forEach(t=>{const item=el('li','toy-item'),copyButton=el('button','cp');if(dated)item.append(el('span','toy-year',t.year));item.append(el('span','toy-name',t.name));copyButton.type='button';copyButton.innerHTML=IC;copyButton.setAttribute('aria-label','複製 '+t.name);copyButton.title='複製 '+t.name;copyButton.onclick=()=>copy([t.year,t.name].filter(Boolean).join(' '),copyButton);item.append(copyButton);list.append(item)});
     c.append(head,list);if(!x.items.length)c.append(el('p','empty','還沒有項目'));grid.append(c);
   });
-  if(!categories.length)grid.append(el('p','empty','還沒有分類，按「＋ 新增分類」開始填'));
+  if(!categories.length)grid.append(el('p','empty','還沒有分類，按右上角 ＋ 開始新增'));
   sec.append(sh,grid);return sec;
 }
 function addToyRow(year='',name=''){
@@ -417,13 +420,17 @@ async function saveT(){
 }
 
 const FB_URL='https://adholic-roster-default-rtdb.asia-southeast1.firebasedatabase.app';
-const IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>';
-const CK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
+const IC='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>';
+const CK='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
 const PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>';
+const PLUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+function iconBtn(label,icon,action){const b=btn('',action);b.className='btn icon-btn';b.title=label;b.setAttribute('aria-label',label);b.innerHTML=icon;b.querySelector('svg')?.setAttribute('aria-hidden','true');return b}
+
 const TRASH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';
 const STD=['喜歡的食物','喜歡的穿搭','遊戲','喜歡的節目','其他情報'];
 const $=id=>document.getElementById(id),T=$('t');
 let tm,db=null,canW=false,loaded=false,groups=[],people=[],mode=null,cur=null,delArm=false,offName='AD島';
+[['addTopic','新增主題'],['addToy','新增項目']].forEach(([id,label])=>{const b=$(id);b.className='btn icon-btn';b.innerHTML=PLUS;b.title=label;b.setAttribute('aria-label',label)});
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 const row=(...c)=>{const r=el('tr');r.append(...c);return r};
 const cell=(...k)=>{const d=el('td');d.append(...k);return d};
@@ -548,7 +555,7 @@ function render(){
   const G=$('cards'),N=el('div','navchips'),nr=el('div','navrow'),topics=el('div','navrow'),tc=el('div','navchips');
   G.replaceChildren();N.append(chip(null,'All'));
   nr.setAttribute('role','group');nr.setAttribute('aria-label','名冊分類');nr.append(el('div','navlabel','名冊'),N);
-  topics.setAttribute('role','group');topics.setAttribute('aria-label','主題分類');topicIds().forEach(id=>tc.append(chip(topicKey(id),topicName(id))));if(canW){const edit=btn('編輯主題',openTopics);tc.append(edit)};topics.append(el('div','navlabel','主題'),tc);
+  topics.setAttribute('role','group');topics.setAttribute('aria-label','主題分類');topicIds().forEach(id=>tc.append(chip(topicKey(id),topicName(id))));if(canW){const edit=iconBtn('編輯主題',PEN,openTopics);tc.append(edit)};topics.append(el('div','navlabel','主題'),tc);
   $('gnav').replaceChildren(nr,topics);
   /* AD島：辦公室照片集，分「環境」「風格」兩區，固定在所有島最上面，不算成員；名稱可在島名編輯改（存 meta/groups.office） */
   {const tot=office.env.length+office.sty.length,sec=el('section','grp'),sh=el('div','sh'),h=el('h2',null,offName),bl=(tot||office.lk.length)?'編輯':'＋ 新增';
