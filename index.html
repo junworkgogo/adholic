@@ -286,6 +286,7 @@ footer{padding-block:56px 40px;font-size:12px;color:var(--sub)}
 #lbs img{width:100%;height:100%;object-fit:cover;display:block}
 @media (max-width:520px){.hero h1{font-size:22px}.gtr{--h:150px}.ht h1{font-size:20px}.ht{column-gap:10px}.avs{gap:6px}.av{width:26px;height:26px}.bub{top:-9px;right:-8px;width:17px;height:13px}#lbs button{width:50px;height:50px}#lb.hs{padding-bottom:max(130px,calc(env(safe-area-inset-bottom,0px) + 118px))}#lb.hs #lbc{bottom:calc(max(14px,env(safe-area-inset-bottom,0px)) + 70px)}th,td{padding:9px 5px}.row{grid-template-columns:1fr 28px;gap:6px;margin-bottom:14px}.row input{grid-area:1/1}.row .x{grid-area:1/2}.row textarea{grid-area:2/1/3/3}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#t,#top,#gate,.av,#lbs button{transition:none}.hi,.gsp b,.bub,.bub circle{animation:none!important}.bub circle{opacity:1}}
+.toy-text{white-space:pre-line;overflow-wrap:anywhere;line-height:1.9;margin:0;padding:16px 0}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -321,6 +322,24 @@ footer{padding-block:56px 40px;font-size:12px;color:var(--sub)}
 <div id="dv" hidden><div class="modal dmod" role="dialog" aria-modal="true" aria-labelledby="dt"><div class="dh"><img id="dimg" alt=""><div class="dht"><h3 id="dt">記事本</h3><p class="dsub">看看他說了什麼</p></div><button class="x" id="dx" type="button" aria-label="關閉">×</button></div><div id="dlist"></div><div id="dw"></div></div></div>
 
 <script>
+/* 來源：設計部月會 資料收集-2.docx；以完整姓名匹配，與個人喜好分開保存。 */
+const ERA_WORKS = {"劉恩誠": [{"k": "音樂", "v": "羅大佑〈穿過你的黑髮的我的手〉、〈家Ⅰ〉、〈吾鄉印象〉"}, {"k": "戲劇", "v": "倚天屠龍記、山歌戀"}, {"k": "電影", "v": "玉卿嫂、"}, {"k": "動畫", "v": "藍色小精靈(歐美)"}, {"k": "綜藝", "v": "綜藝100、歡樂假期、五燈獎、大家一起來、我愛紅娘"}], "許庭瑋": [{"k": "音樂", "v": "齊豫、潘越雲〈夢田〉"}, {"k": "戲劇", "v": "嘉慶君遊台灣 歌仔戲版、一代女皇、火鳳凰"}, {"k": "電影", "v": "衰鬼上錯身(歐美)"}, {"k": "動畫", "v": "原子小金剛(日)"}, {"k": "綜藝", "v": "黃金拍檔、歡樂假期、大亮相、強棒出擊、五燈獎、大家一起來、我愛紅娘"}], "林威辰": [{"k": "音樂", "v": "潘越雲〈幾度夕陽紅〉、〈終須一別〉、〈別留我〉。"}, {"k": "戲劇", "v": "楊貴妃、貴妃傳奇、上錯天堂投錯胎"}, {"k": "電影", "v": "二手貨、富貴列車(港)、洛基4 (歐美)、魔鬼司令 (歐美)、七寶奇謀 (歐美)"}, {"k": "動畫", "v": "超時空要塞(日)"}, {"k": "綜藝", "v": "黃金拍檔、歡樂假期、大亮相、強棒出擊、五燈獎、大家一起來、我愛紅娘"}], "楊皓瀚": [{"k": "音樂", "v": "趙傳〈我終於失去了妳〉、〈你如何還能這樣的溫柔〉、東方快車〈就讓世界多一顆心〉、〈我沒有勇氣拒絕愛我的人〉"}, {"k": "戲劇", "v": "天才房東妙房客、追妻三人行"}, {"k": "電影", "v": "伴我闖天涯(港)"}, {"k": "動畫", "v": "小甜甜(日) 、淘氣阿丹(歐美)"}, {"k": "綜藝", "v": "鑽石舞台、連環泡、歡樂一百點、就在今夜、百戰百勝"}], "呂承穎": [{"k": "音樂", "v": "伍思凱〈特別的愛給特別的你〉、〈寂寞公路〉、黃鶯鶯〈哭砂〉、〈讓愛自由〉。"}, {"k": "戲劇", "v": "浴火鳳凰"}, {"k": "電影", "v": "咖喱辣椒(港)、追夢人／天若有情、小精靈2(歐美)、終極警探2、48小時闖天關(歐美)"}, {"k": "動畫", "v": "阿公講古、綠野仙蹤(日)"}, {"k": "綜藝", "v": "鑽石舞台、連環泡、歡樂一百點、就在今夜、百戰百勝"}], "戴日安": [{"k": "音樂", "v": "鄭智化〈水手〉、〈淡水河邊的煙火〉、〈中產階級〉、〈未婚爸爸〉"}, {"k": "戲劇", "v": "意難忘、我的爸爸是主播"}, {"k": "電影", "v": "黃飛鴻Ⅱ 男兒當自強(港)、未來終結者(歐美)"}, {"k": "動畫", "v": "魔神英雄傳(日)"}, {"k": "綜藝", "v": "綜藝萬花筒、玫瑰之夜"}], "林伯豪": [{"k": "音樂", "v": "鄭智化〈水手〉、〈淡水河邊的煙火〉、〈中產階級〉、〈未婚爸爸〉"}, {"k": "戲劇", "v": "意難忘、我的爸爸是主播"}, {"k": "電影", "v": "黃飛鴻Ⅱ：男兒當自強(港)、未來終結者(歐美)"}, {"k": "動畫", "v": "魔神英雄傳(日)"}, {"k": "綜藝", "v": "綜藝萬花筒、玫瑰之夜"}], "林詰健": [{"k": "音樂", "v": "王傑〈英雄淚〉、〈下次的相逢在什麼時候〉、郭富城〈愛你〉、〈不要讓你知道〉。"}, {"k": "戲劇", "v": "神仙老爸、財神爺報到、少女身世之謎(日)、年輕太太法力無邊(日)"}, {"k": "電影", "v": "少年吔，安啦！、新龍門客棧(港)、警察故事Ⅲ：超級警察(港)、異形3(歐美)"}, {"k": "動畫", "v": "凡爾賽玫瑰(日)"}, {"k": "綜藝", "v": "綜藝萬花筒、玫瑰之夜"}], "林郁翎": [{"k": "音樂", "v": "吳奇隆〈追風少年〉、〈祝你一路順風〉、伍佰〈愛上別人是快樂的事〉、〈沒人愛的女孩〉。"}, {"k": "戲劇", "v": "琉璃花 中視，花系列、愛的競走(日)、今生只愛你(日)"}, {"k": "電影", "v": "逃學歪傳、紅豬(日)、俠盜高飛(港)、鹿鼎記Ⅱ：神龍教(港)、美女與野獸(歐美)、致命武器3(歐美)"}, {"k": "動畫", "v": "紅豬(日) 、美女與野獸(歐美)"}, {"k": "綜藝", "v": "綜藝萬花筒、玫瑰之夜"}], "郭怡吟": [{"k": "音樂", "v": "王傑〈紅塵有你〉、〈Baby I'm Your Man〉、郭富城〈把所有的愛都留給你〉、〈情非得已離開你〉"}, {"k": "戲劇", "v": "木棉花的春天 花系列版、刺馬"}, {"k": "電影", "v": "城市獵人(港)、功夫皇帝方世玉(港)、親愛的，我把孩子放大了 (歐美)》"}, {"k": "動畫", "v": "凡爾賽玫瑰(日)、魔神英雄傳(日)"}, {"k": "綜藝", "v": "黃金舞台、抱喜報喜DoReMi"}], "李柏萱": [{"k": "音樂", "v": "王傑〈紅塵有你〉、〈Baby I'm Your Man〉、郭富城〈把所有的愛都留給你〉、〈情非得已離開你〉"}, {"k": "戲劇", "v": "木棉花的春天 花系列版、刺馬"}, {"k": "電影", "v": "城市獵人(港)、功夫皇帝方世玉(港)、親愛的，我把孩子放大了 (歐美)》"}, {"k": "動畫", "v": "凡爾賽玫瑰(日)、魔神英雄傳(日)"}, {"k": "綜藝", "v": "黃金舞台、抱喜報喜DoReMi"}], "王佑珊": [{"k": "音樂", "v": "郭富城〈天涯〉、〈愛你太深〉、金城武〈溫柔超人〉、〈鮮花禮物情人節〉"}, {"k": "戲劇", "v": "金牌劇場－天下父母心、戀愛季節(日)"}, {"k": "電影", "v": "醉拳Ⅱ(港)、超級戰警(歐美)、窈窕奶爸(歐美)、修女也瘋狂Ⅱ(歐美)"}, {"k": "動畫", "v": "凡爾賽玫瑰(日)、魔神英雄傳(日)"}, {"k": "綜藝", "v": "龍兄虎弟、娛樂新聞"}], "嚴筱竺": [{"k": "音樂", "v": "趙詠華〈最浪漫的事〉、〈我的愛我的夢我的家〉、張信哲〈別怕我傷心〉、〈有一點動心〉〔與劉嘉玲合唱〕。"}, {"k": "戲劇", "v": "七俠五義、俠義見青天"}, {"k": "電影", "v": "報告班長3、捍衛戰警(歐美)"}, {"k": "動畫", "v": "絕對無敵(日)"}, {"k": "綜藝", "v": "龍兄虎弟、娛樂新聞"}], "魏昱江": [{"k": "音樂", "v": "黃乙玲〈可恨的愛人〉、〈咱的一生咱的愛〉、〈天知地知〉、〈傷心的車站〉。"}, {"k": "戲劇", "v": "今生今世、全為了你(日)、慰安婦的情人(韓)"}, {"k": "電影", "v": "我的美麗與哀愁、月滿水沙蓮、追女仔95之綺夢(港)、火線追緝令(歐美)、異種(歐美)"}, {"k": "動畫", "v": "魔力小金魚(日) 、灌籃高手(日)"}, {"k": "綜藝", "v": "歡樂神仙窩、超級星期天、黃金傳奇、完全娛樂"}], "王家駿": [{"k": "音樂", "v": "陶喆〈愛，很簡單〉、〈沙灘〉、〈飛機場的10:30〉、〈流沙〉。"}, {"k": "戲劇", "v": "嘉慶君遊台灣、女人花 花系列、德川家康(日)、白色之戀Ⅱ(日)、愛的宣言(日)"}, {"k": "電影", "v": "情義之西西里島/黑金(港)、魔鬼代言人(歐美)、星艦戰將(歐美)、鐵達尼號(歐美)"}, {"k": "動畫", "v": "爆走兄弟(日)"}, {"k": "綜藝", "v": "我猜我猜我猜猜猜、天才Bang!Bang!Bang!、非常男女、娛樂百分百"}], "謝蕙如": [{"k": "音樂", "v": "江蕙〈半醉半清醒〉、〈落雨聲〉、林憶蓮〈鏗鏘玫瑰〉、〈飛翔〉"}, {"k": "戲劇", "v": "燕雙飛、孽女花、理想的結婚(日)、愛上Mr.Q(韓)"}, {"k": "電影", "v": "淘氣小兵兵(歐美)"}, {"k": "動畫", "v": "玩偶遊戲(日) 、神奇寶貝(日)"}, {"k": "綜藝", "v": "龍虎綜藝王"}], "莊雯雯": [{"k": "音樂", "v": "高慧君〈認真的女人最美麗〉、〈雨季過後〉、錦繡二重唱〈明天也要作伴〉、〈我的Super Life〉。"}, {"k": "戲劇", "v": "台灣廖添丁、織田信長(日)、愛上Mr.Q(韓)"}, {"k": "電影", "v": "徵婚啟事、七夜怪談(日) 、陰陽路5：一見發財(港)、電子情書(歐美)、老師不是人(歐美)"}, {"k": "動畫", "v": "玩偶遊戲(日) 、神奇寶貝(日)"}, {"k": "綜藝", "v": "龍虎綜藝王"}], "蔡紫婷": [{"k": "音樂", "v": "黃品源〈小薇〉、〈雪花〉、阿杜〈堅持到底〉、〈天蠍蝴蝶〉。"}, {"k": "戲劇", "v": "流星花園Ⅱ、天下無雙、頑固老哥(日)"}, {"k": "電影", "v": "台北晚九朝五、貓的報恩(日) 、玩命快遞(歐美)、哈利波特：消失的密室(歐美)"}, {"k": "動畫", "v": "頭文字D(日)、貓的報恩(日)"}, {"k": "綜藝", "v": "綜藝大哥大、綜藝大集合、周日八點黨、超級大富翁"}]};
+const TOYS_GAMES = [{"k": "玩具", "v": "泡泡膠／太空氣球、水中套圈機、"}, {"k": "街機", "v": "1986泡泡龍、1987快打旋風、1989吞食天地、1990雪人兄弟、1990雷電、1994 KOF、1996越南大戰、2003甲蟲王者、2005恐龍王、2020寶可夢加傲樂、2025寶可夢明耀之星"}, {"k": "電腦遊戲", "v": "1985三國志、1989大富翁系列、1989模擬城市、1990軒轅劍系列、1991美少女夢工場、1995仙劍奇俠傳、1993毀滅戰士、1996暗黑破壞神、1996雷神之鎚、2009植物大戰殭屍、"}, {"k": "網咖", "v": "1996紅色警戒、1998星海爭霸、1997世紀帝國、1999 CS、2000天堂、石器時代、魔力寶貝、RO仙境傳說、魔獸世界、楓之谷、瑪奇、勁舞團、彈水阿給、跑跑卡丁車、暗黑破壞神II、2002 魔獸爭霸III、2010英雄聯盟"}, {"k": "手機遊戲", "v": "2009憤怒鳥、2010水果忍者、2012 Candy Crush、2013神魔之塔、2013怪物彈珠、2016 傳說對決、\n2017天堂M、2018楓之谷M、2021皮克敏Bloom(2001皮克敏Game Cube)、2022暗黑破壞神 永生不朽、2022大富翁11、2024 Age of Empires Mobile"}, {"k": "遊戲機", "v": "1983紅白機、1988Mega Drive／Genesis、1990超級任天堂、1994 PlayStation、\n1996 Nintendo 64、2001 Game Cube、2001 Xbox、2005 Xbox 360、2006 Wii、\n2017 Switch、2020 PS5"}, {"k": "掌機", "v": "1989 Game Boy、1990 SEGA Game Gear、1998 Game Boy Color、2004 NDS(Nintendo DS)、2004 PSP、\n2011 N3DS(Nintendo 3DS)、2011 PS Vita、2012 Wii U、2017 Switch、2025 Switch 2"}, {"k": "樂高與積木", "v": "現在的樂高跟以前的差異"}, {"k": "其他玩具", "v": "森林家族、萬能麥斯 Mighty Max、Polly Pocket口袋娃娃、1982四驅車\n1996電子雞 Tamagotchi\n1999戰鬥陀螺\n1998魔法風雲會、2000遊戲王卡、2019寶可夢卡、"}];
+const eraOf=p=>{const name=String(p.n||'').trim();return Object.hasOwn(ERA_WORKS,name)?ERA_WORKS[name]:[]};
+function eraSection(p){
+  const list=eraOf(p);if(!list.length)return null;
+  const w=el('div','mu'),t=el('table','kv'),body=el('tbody');
+  w.append(el('div','mph','年代代表作品'));
+  list.forEach(x=>body.append(row(el('th',null,x.k),cell(C(x.v)))));
+  t.append(body);w.append(t);return w;
+}
+function toysSection(){
+  const sec=el('section','grp'),sh=el('div','sh'),grid=el('div','grid');
+  sec.id='toys-games';sec.dataset.k='toys';sh.append(el('h2',null,'玩具與遊戲'));
+  TOYS_GAMES.forEach(x=>{const c=el('article','card'),head=el('div','ch');head.append(el('h3',null,x.k));c.append(head,el('p','toy-text',x.v));grid.append(c)});
+  sec.append(sh,grid);return sec;
+}
+
 const FB_URL='https://adholic-roster-default-rtdb.asia-southeast1.firebasedatabase.app';
 const IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>';
 const CK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
@@ -375,6 +394,7 @@ function cardText(p){
   withStd(p.p).forEach(x=>{if(has(x.v))L.push((x.k||'其他')+'：'+x.v)});
   mjOf(p).forEach(x=>{if(has(x.j))L.push('楓之谷職業：'+x.j);if(has(x.r))L.push('適合原因：'+x.r)});
   muOf(p).forEach(x=>L.push('年代代表音樂：'+(has(x.n)?x.n+' ':'')+x.u));
+  eraOf(p).forEach(x=>L.push('年代代表'+x.k+'：'+x.v));
   return L.join('\n');
 }
 function copyAll(p,b){writeClip(cardText(p),()=>{b.classList.add('ok');b.textContent='已複製';toast(`已複製 ${p.n||''} 的資料`);setTimeout(()=>{b.classList.remove('ok');b.textContent='複製文字'},1400)})}
@@ -442,6 +462,7 @@ function card(p){
     if(mu.length){const u=el('div','lks');mu.forEach(x=>u.append(lkA(x)));w.append(u)}
     else{const d=el('div','mue');d.append(dash());w.append(d)}
     c.append(w)}
+  const era=eraSection(p);if(era)c.append(era);
   return c;
 }
 function render(){
@@ -464,6 +485,7 @@ function render(){
       if(!L.length)b.append(el('p','empty','還沒有連結'+(canW?`，按右上「${bl}」`:'')));
       sec.append(b)}
     G.append(sec);N.append(chip('o',offName,tot));}
+  G.append(toysSection());N.append(chip('toys','玩具與遊戲'));
   if(!n){G.append(el('p','msg',canW?'還沒有成員，按右上「＋ 新增成員」開始填':'還沒有成員'));gEdit(N);applySel();return}
   const L=[...groups];people.forEach(p=>{if(p.g&&!L.includes(p.g))L.push(p.g)});
   const sets=L.map(g=>[g,people.filter(p=>p.g===g)]).filter(x=>x[1].length);
@@ -516,7 +538,7 @@ function gEdit(N){if(!canW)return;const e=el('button','gedit');e.type='button';e
 function applySel(){
   const secs=[...$('cards').children].filter(s=>s.dataset.k);
   if(sel!==null&&!secs.some(s=>s.dataset.k===sel))sel=null;/* 選的島被刪光了就回到全部 */
-  secs.forEach(s=>{s.hidden=sel!==null&&s.dataset.k!==sel});
+  secs.forEach(s=>{s.hidden=s.dataset.k==='toys'?sel!=='toys':sel!==null&&s.dataset.k!==sel});
   [...$('gnav').querySelectorAll('.chip')].forEach(b=>{const on=(b.dataset.k??null)===sel;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
   syncOff();
 }
